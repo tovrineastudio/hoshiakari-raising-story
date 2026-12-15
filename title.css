@@ -12,6 +12,7 @@ body.title-mode main{min-height:0;padding:0}
 .title-hit-new{left:35%;top:64%;width:30%;height:10%}
 .title-hit-continue{left:35%;top:77.6%;width:30%;height:10%}
 .title-message{position:absolute;z-index:3;top:89%;left:26%;width:48%;min-height:0;margin:0;text-align:center;color:#fff5d5;font:700 clamp(12px,1.4vw,20px) "Yu Mincho",serif;text-shadow:0 2px 6px #000;background:transparent;pointer-events:none}
+.title-credit{position:absolute;z-index:3;left:1.8%;bottom:2.2%;margin:0;color:rgba(255,245,216,.86);font:600 clamp(11px,1.05vw,16px)/1.2 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.65);pointer-events:none;user-select:none}
 .name-dialog{position:fixed;inset:0;margin:auto;width:min(520px,90vw);max-width:90vw;max-height:92dvh;overflow:auto;padding:clamp(20px,3vw,35px);border:4px double #b89959;border-radius:22px;background:linear-gradient(135deg,#fff9e9,#efe1bf);box-shadow:0 20px 55px #000b;color:#263e31;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
 .name-dialog::backdrop{background:#0b1727a6}
 .name-dialog h2{font-size:clamp(21px,2.4vw,29px);line-height:1.5;text-align:center;color:#2f5038;margin:0 0 24px}
