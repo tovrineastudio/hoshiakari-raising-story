@@ -41,7 +41,7 @@ const CORE_MEDIA_FILES = new Set([
   'assets/starlight_daily_splendid.ogg',
 ]);
 
-const ALLOWED_ROOT_EXTS = new Set(['.html', '.css', '.js', '.webmanifest']);
+const ALLOWED_ROOT_EXTS = new Set(['.html', '.css', '.js', '.webmanifest', '.ico']);
 const ALLOWED_ASSET_EXTS = new Set(['.webp', '.png', '.jpg', '.jpeg', '.svg', '.ogg', '.mp3', '.wav', '.ico']);
 
 function sha256Short(filePath) {
