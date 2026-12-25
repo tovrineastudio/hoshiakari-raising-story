@@ -51,19 +51,25 @@
     };
   }
 
+  function tr(key) {
+    return typeof window !== 'undefined' && window.ELSEN_I18N
+      ? window.ELSEN_I18N.shell(key)
+      : key;
+  }
+
   function validateAndImportSaveBundle(rawText, storage) {
     const store = storage || (typeof window !== 'undefined' ? window.localStorage : null);
-    if (!store) return { ok: false, reason: 'この環境ではセーブ保存領域にアクセスできません。' };
+    if (!store) return { ok: false, reason: tr('backupErrNoStorage') };
 
     let parsed;
     try {
       parsed = typeof rawText === 'string' ? JSON.parse(rawText.trim()) : rawText;
     } catch {
-      return { ok: false, reason: '引き継ぎデータの形式が正しくありません（JSON解析エラー）。' };
+      return { ok: false, reason: tr('backupErrJson') };
     }
 
     if (!parsed || typeof parsed !== 'object') {
-      return { ok: false, reason: '引き継ぎデータが空または不正です。' };
+      return { ok: false, reason: tr('backupErrEmpty') };
     }
 
     // Support both full backup bundle and direct game-save JSON
@@ -73,13 +79,13 @@
     } else if (typeof parsed.name === 'string' && typeof parsed.turn === 'number') {
       keysMap = { [SAVE_KEYS.game]: parsed };
     } else {
-      return { ok: false, reason: 'このゲームの引き継ぎデータではありません。' };
+      return { ok: false, reason: tr('backupErrWrongApp') };
     }
 
     const allowedKeys = new Set(Object.values(SAVE_KEYS));
     const entries = Object.entries(keysMap).filter(([k, v]) => allowedKeys.has(k) && v && typeof v === 'object');
     if (entries.length === 0) {
-      return { ok: false, reason: '復元可能なセーブデータが含まれていません。' };
+      return { ok: false, reason: tr('backupErrNoData') };
     }
 
     // Validate main game save structure if present
@@ -87,7 +93,7 @@
     if (gameEntry) {
       const g = gameEntry[1];
       if (typeof g.name !== 'string' || typeof g.turn !== 'number' || !g.stats || typeof g.stats !== 'object') {
-        return { ok: false, reason: '育成セーブデータの必須項目が不足しています。' };
+        return { ok: false, reason: tr('backupErrMissingFields') };
       }
     }
 
@@ -98,7 +104,7 @@
         importedCount++;
       }
     } catch {
-      return { ok: false, reason: 'ブラウザの保存容量不足または制限により書き込めませんでした。' };
+      return { ok: false, reason: tr('backupErrQuota') };
     }
 
     return { ok: true, importedCount };
@@ -178,6 +184,33 @@
       if (modal) modal.hidden = true;
     }
 
+    function syncPwaLanguage() {
+      if (titleBar) titleBar.setAttribute('aria-label', tr('pwaBarAria'));
+      if (backupBtn) {
+        backupBtn.setAttribute('aria-label', tr('backupBtnAria'));
+        const label = backupBtn.querySelector('span:last-child');
+        if (label) label.textContent = tr('backupBtn');
+      }
+      if (installBtn) {
+        installBtn.setAttribute('aria-label', tr('installBtnAria'));
+        const label = installBtn.querySelector('span:last-child');
+        if (label) label.textContent = tr('installBtn');
+      }
+      if (updateBanner) {
+        const text = updateBanner.querySelector('.pwa-update-text');
+        if (text) text.textContent = tr('updateBanner');
+      }
+      if (updateApplyBtn && !updateApplyBtn.disabled) {
+        updateApplyBtn.textContent = tr('updateApply');
+      }
+      if (updateLaterBtn) updateLaterBtn.textContent = tr('updateLater');
+      if (offlineBadge) {
+        const label = offlineBadge.querySelector('span:last-child');
+        if (label) label.textContent = tr('offlineBadge');
+      }
+      if (modalClose) modalClose.setAttribute('aria-label', tr('close'));
+    }
+
     function syncOfflineIndicator() {
       if (!offlineBadge) return;
       const online = win.navigator ? win.navigator.onLine !== false : true;
@@ -221,41 +254,28 @@
     function showInstallGuideModal() {
       const dev = getDevice();
       const title = dev.isIOS
-        ? 'iPhone / iPad でホーム画面に追加'
-        : 'アプリとしてインストールする方法';
+        ? tr('installModalTitleIOS')
+        : tr('installModalTitleOther');
 
       openModal(title, (container) => {
         const lead = doc.createElement('p');
         lead.className = 'pwa-modal-lead';
         if (dev.isIOS) {
-          lead.textContent = 'Safariの共有メニューからホーム画面に追加すると、アドレスバーのないアプリとして横画面・全画面で快適にプレイできます。';
+          lead.textContent = tr('installLeadIOS');
         } else if (dev.isAndroid) {
-          lead.textContent = 'Chromeなどのブラウザメニューからアプリとしてホーム画面に追加できます。インストールせずにこのままブラウザで遊ぶことも可能です。';
+          lead.textContent = tr('installLeadAndroid');
         } else {
-          lead.textContent = '対応ブラウザ（Chrome / Edge など）のメニューまたはアドレスバーのアイコンから、アプリとしてインストールできます。通常どおりブラウザのままでもプレイできます。';
+          lead.textContent = tr('installLeadPC');
         }
         container.appendChild(lead);
 
         const list = doc.createElement('ol');
         list.className = 'pwa-step-list';
         const steps = dev.isIOS
-          ? [
-              'Safariで開いていることを確認してください（LINE・X等のアプリ内ブラウザの場合は「Safariで開く」を選択）。',
-              '画面下部（iPadは上部）の「共有」ボタン（四角から上向き矢印）をタップします。',
-              'メニュー内の「ホーム画面に追加」を選び、右上の「追加」をタップします。',
-              'ホーム画面に追加された「星灯りの育成物語」アイコンから起動してください。',
-            ]
+          ? tr('installStepsIOS')
           : dev.isAndroid
-            ? [
-                'Chromeで本ページを開きます。',
-                '画面右上のメニュー（⋮）をタップします。',
-                '「アプリをインストール」または「ホーム画面に追加」を選択してください。',
-              ]
-            : [
-                'ChromeまたはMicrosoft Edgeで本ページを開きます。',
-                'アドレスバー右端のインストールアイコン、またはブラウザメニューの「アプリをインストール」を選択します。',
-                '非対応ブラウザ（Firefox等）の場合は、ブックマークからそのまま快適にプレイできます。',
-              ];
+            ? tr('installStepsAndroid')
+            : tr('installStepsPC');
 
         for (const text of steps) {
           const li = doc.createElement('li');
@@ -267,7 +287,7 @@
         if (dev.isIOS) {
           const note = doc.createElement('p');
           note.className = 'pwa-modal-note';
-          note.textContent = '※ iOSの仕様上、Safari版とホーム画面アプリ版でセーブデータが別管理になる場合があります。すでにプレイ中の記録を引き継ぐ場合は、タイトル画面の「セーブ引き継ぎ」からコピーして移行できます。';
+          note.textContent = tr('installNoteIOS');
           container.appendChild(note);
         }
       });
@@ -277,10 +297,10 @@
       const bundle = exportSaveBundle(win.localStorage);
       const hasSave = Boolean(bundle && bundle.hasAny);
 
-      openModal('セーブデータの引き継ぎ・バックアップ', (container) => {
+      openModal(tr('backupTitle'), (container) => {
         const lead = doc.createElement('p');
         lead.className = 'pwa-modal-lead';
-        lead.textContent = '育成記録・音量設定をJSONデータとして保存・復元できます。アップデート時も通常は自動で保持されますが、端末変更やiPhoneのSafari版→アプリ版への移行にご活用ください。';
+        lead.textContent = tr('backupLead');
         container.appendChild(lead);
 
         const status = doc.createElement('p');
@@ -292,7 +312,7 @@
         exportSection.className = 'pwa-modal-section';
 
         const exportTitle = doc.createElement('h4');
-        exportTitle.textContent = '1. 現在の記録を書き出す';
+        exportTitle.textContent = tr('backupExportHeading');
         exportSection.appendChild(exportTitle);
 
         const exportActions = doc.createElement('div');
@@ -301,13 +321,13 @@
         const copyBtn = doc.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'pwa-action-btn';
-        copyBtn.textContent = '引き継ぎコードをコピー';
+        copyBtn.textContent = tr('backupCopyBtn');
         copyBtn.disabled = !hasSave;
 
         const downloadBtn = doc.createElement('button');
         downloadBtn.type = 'button';
         downloadBtn.className = 'pwa-action-btn pwa-action-secondary';
-        downloadBtn.textContent = 'ファイルで保存 (.json)';
+        downloadBtn.textContent = tr('backupDownloadBtn');
         downloadBtn.disabled = !hasSave;
 
         exportActions.append(copyBtn, downloadBtn);
@@ -316,7 +336,7 @@
         if (!hasSave) {
           const emptyNote = doc.createElement('p');
           emptyNote.className = 'pwa-modal-note';
-          emptyNote.textContent = '現在このブラウザには保存済みのセーブデータがありません。';
+          emptyNote.textContent = tr('backupEmptyNote');
           exportSection.appendChild(emptyNote);
         }
 
@@ -324,13 +344,13 @@
         importSection.className = 'pwa-modal-section';
 
         const importTitle = doc.createElement('h4');
-        importTitle.textContent = '2. 記録を読み込んで復元する';
+        importTitle.textContent = tr('backupImportHeading');
         importSection.appendChild(importTitle);
 
         const textarea = doc.createElement('textarea');
         textarea.className = 'pwa-backup-textarea';
         textarea.rows = 4;
-        textarea.placeholder = 'ここに引き継ぎコード（JSON）を貼り付けるか、下のボタンからファイルを選択してください';
+        textarea.placeholder = tr('backupPlaceholder');
         importSection.appendChild(textarea);
 
         const importActions = doc.createElement('div');
@@ -339,11 +359,11 @@
         const restoreBtn = doc.createElement('button');
         restoreBtn.type = 'button';
         restoreBtn.className = 'pwa-action-btn';
-        restoreBtn.textContent = '貼り付けたデータを復元';
+        restoreBtn.textContent = tr('backupRestoreBtn');
 
         const fileLabel = doc.createElement('label');
         fileLabel.className = 'pwa-action-btn pwa-action-secondary';
-        fileLabel.textContent = 'ファイルから復元';
+        fileLabel.textContent = tr('backupFileBtn');
 
         const fileInput = doc.createElement('input');
         fileInput.type = 'file';
@@ -363,18 +383,18 @@
           try {
             if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
               await win.navigator.clipboard.writeText(jsonText);
-              status.textContent = '引き継ぎコードをクリップボードにコピーしました。';
+              status.textContent = tr('backupCopied');
               status.dataset.tone = 'ok';
             } else {
               textarea.value = jsonText;
               textarea.select();
-              status.textContent = '下の欄に引き継ぎコードを表示しました。全選択してコピーしてください。';
+              status.textContent = tr('backupCopiedFallback');
               status.dataset.tone = 'ok';
             }
           } catch {
             textarea.value = jsonText;
             textarea.select();
-            status.textContent = '下の欄に引き継ぎコードを表示しました。全選択してコピーしてください。';
+            status.textContent = tr('backupCopiedFallback');
             status.dataset.tone = 'ok';
           }
         });
@@ -392,7 +412,7 @@
           a.click();
           a.remove();
           win.setTimeout(() => URL.revokeObjectURL(url), 1000);
-          status.textContent = 'セーブデータのバックアップファイルを書き出しました。';
+          status.textContent = tr('backupDownloaded');
           status.dataset.tone = 'ok';
         });
 
@@ -403,7 +423,7 @@
             status.dataset.tone = 'error';
             return;
           }
-          status.textContent = 'セーブデータを復元しました。タイトル画面を更新します…';
+          status.textContent = tr('backupRestored');
           status.dataset.tone = 'ok';
           win.setTimeout(() => {
             closeModal();
@@ -417,7 +437,7 @@
 
         restoreBtn.addEventListener('click', () => {
           if (!textarea.value.trim()) {
-            status.textContent = '引き継ぎコードを貼り付けてください。';
+            status.textContent = tr('backupPastePrompt');
             status.dataset.tone = 'error';
             return;
           }
@@ -430,7 +450,7 @@
           const reader = new FileReader();
           reader.onload = () => applyImportText(String(reader.result || ''));
           reader.onerror = () => {
-            status.textContent = 'ファイルの読み込みに失敗しました。';
+            status.textContent = tr('backupReadFailed');
             status.dataset.tone = 'error';
           };
           reader.readAsText(file, 'utf-8');
@@ -497,7 +517,7 @@
       if (!waitingWorker) return;
       if (updateApplyBtn) {
         updateApplyBtn.disabled = true;
-        updateApplyBtn.textContent = '更新中…';
+        updateApplyBtn.textContent = tr('updateApplying');
       }
       try {
         waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -541,7 +561,7 @@
       closeModal();
       syncInstallVisibility();
       if (shell) {
-        shell.showToast('アプリとしてインストールされました。ホーム画面から起動できます。');
+        shell.showToast(tr('installedToast'));
         shell.schedulePaint();
       }
     });
@@ -653,6 +673,14 @@
       }
     });
 
+    if (win.ELSEN_I18N && typeof win.ELSEN_I18N.onChange === 'function') {
+      win.ELSEN_I18N.onChange(() => {
+        syncPwaLanguage();
+        if (shell) shell.schedulePaint();
+      });
+    }
+
+    syncPwaLanguage();
     syncOfflineIndicator();
     syncInstallVisibility();
     syncUpdateBanner();

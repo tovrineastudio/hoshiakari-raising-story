@@ -34,6 +34,7 @@ const EXCLUDED_ROOT_FILES = new Set([
 // Core media precached atomically during SW install so Title, Training UI, and daily BGM work immediately offline
 const CORE_MEDIA_FILES = new Set([
   'assets/title_screen.webp',
+  'assets/title_screen_en.webp',
   'assets/elsen_training_ui_bg_v2.webp',
   'assets/ui_button_v2.webp',
   'assets/ui_dialogue_v2.webp',

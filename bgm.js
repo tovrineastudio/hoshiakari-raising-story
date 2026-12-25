@@ -33,16 +33,18 @@ function resumeFromBackground(){if(pausedByBg&&preferences.enabled&&unlocked&&!d
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground();else resumeFromBackground()});
 window.addEventListener('pagehide',pauseForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
-const controls=document.createElement('div');controls.id='bgm-controls';controls.setAttribute('aria-label','BGM設定');
+const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.());
+const controls=document.createElement('div');controls.id='bgm-controls';
 const toggle=document.createElement('button');toggle.type='button';toggle.id='bgm-toggle';
-const slider=document.createElement('input');slider.type='range';slider.id='bgm-volume';slider.min='0';slider.max='100';slider.step='5';slider.setAttribute('aria-label','BGMの音量');
+const slider=document.createElement('input');slider.type='range';slider.id='bgm-volume';slider.min='0';slider.max='100';slider.step='5';
 controls.append(toggle,slider);
-function updateControls(){toggle.textContent=preferences.enabled?'♫ BGM':'♫ OFF';toggle.setAttribute('aria-pressed',String(preferences.enabled));slider.disabled=!preferences.enabled;slider.value=preferences.volume}
+function updateControls(){const en=isEn();controls.setAttribute('aria-label',en?'Music settings':'BGM設定');slider.setAttribute('aria-label',en?'Music volume':'BGMの音量');toggle.textContent=preferences.enabled?'♫ BGM':'♫ OFF';toggle.setAttribute('aria-pressed',String(preferences.enabled));slider.disabled=!preferences.enabled;slider.value=preferences.volume}
 toggle.addEventListener('click',()=>{unlocked=true;pausedByBg=false;preferences.enabled=!preferences.enabled;persist();updateControls();syncTrack();syncSound()});
 slider.addEventListener('input',()=>{preferences.volume=Number(slider.value);persist();audio.volume=targetVolume()});
 function mount(){const stage=document.querySelector('.training-stage')||document.querySelector('.title-stage');const target=stage||document.querySelector('.top-actions');if(target&&controls.parentElement!==target)target.append(controls)}
 document.addEventListener('click',event=>{if(!event.isTrusted)return;unlocked=true;syncTrack();if(preferences.enabled)safePlay()},true);
 document.addEventListener('keydown',()=>{unlocked=true;syncTrack();if(preferences.enabled)safePlay()},{once:true,capture:true});
+if(window.ELSEN_I18N?.onChange)window.ELSEN_I18N.onChange(updateControls);
 document.addEventListener('DOMContentLoaded',()=>{
  updateControls();syncTrack();mount();
  const observer=new MutationObserver(()=>{mount();syncTrack()});observer.observe(document.body,{childList:true,subtree:true});

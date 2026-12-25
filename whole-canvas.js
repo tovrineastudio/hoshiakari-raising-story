@@ -211,12 +211,33 @@
       win.location.hash;
     frame.src = frameUrl;
 
+    const t = (key) => (win.ELSEN_I18N ? win.ELSEN_I18N.shell(key) : key);
+
+    function syncStaticShellLanguage() {
+      const vpEl = doc.getElementById('canvas-viewport');
+      if (vpEl) vpEl.setAttribute('aria-label', t('viewportLabel'));
+      if (frame) frame.title = t('viewportLabel');
+      if (fsPrompt) fsPrompt.setAttribute('aria-label', t('fsPromptAria'));
+      if (fsPromptClose) fsPromptClose.setAttribute('aria-label', t('closeGuide'));
+      if (toastClose) toastClose.setAttribute('aria-label', t('closeGuide'));
+      if (rotateGuide) rotateGuide.setAttribute('aria-label', t('rotateGuideAria'));
+      if (rotateClose) rotateClose.setAttribute('aria-label', t('closeGuide'));
+      syncFullscreenButtonState();
+      schedulePaint();
+    }
+
     function notifyChild() {
       try {
         frame.contentWindow?.postMessage(
           { type: 'elsen-unified-stage', active: true, width: design.width, height: design.height },
           targetOrigin
         );
+        if (win.ELSEN_I18N) {
+          frame.contentWindow?.postMessage(
+            { type: 'elsen-lang', lang: win.ELSEN_I18N.getLang() },
+            targetOrigin
+          );
+        }
       } catch {
         // Ignore cross-origin or unloaded frame errors
       }
@@ -262,14 +283,14 @@
 
       if (!fsBtn || !fsLabel) return;
       const active = Boolean(getFullscreenElement(doc));
-      const label = active ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+      const label = active ? t('fsExit') : t('fsEnter');
       fsBtn.dataset.active = active ? 'true' : 'false';
       fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
       fsLabel.textContent = label;
       fsBtn.title = label;
       fsBtn.setAttribute(
         'aria-label',
-        active ? '全画面表示を解除' : '全画面表示に切り替え'
+        active ? t('fsExitAria') : t('fsEnterAria')
       );
       doc.documentElement.toggleAttribute('data-fullscreen', active);
     }
@@ -349,8 +370,8 @@
         if (showPrompt && fsBtn) {
           fsPromptAction.textContent =
             !supported && dev.isIOS
-              ? 'ホーム画面に追加で全画面プレイ可能'
-              : '全画面でのプレイがおすすめです';
+              ? t('fsPromptIOS')
+              : t('fsPromptDefault');
           const btnRect = fsBtn.getBoundingClientRect();
           const placeLeft = isPortrait && topMargin >= 110 && btnRect.left > 240;
           fsPrompt.dataset.side = placeLeft ? 'left' : 'below';
@@ -420,11 +441,11 @@
         if (shouldShow) {
           if (rotateTitle && rotateDesc) {
             if (dev.isSmartphonePWA) {
-              rotateTitle.textContent = '端末を横向きにしてください';
-              rotateDesc.textContent = 'アプリ版では横画面・全画面でのプレイを標準としています。';
+              rotateTitle.textContent = t('rotatePwaTitle');
+              rotateDesc.textContent = t('rotatePwaDesc');
             } else {
-              rotateTitle.textContent = '横画面でのプレイをおすすめします';
-              rotateDesc.textContent = '端末を横向きにすると、画面をより大きく快適に表示できます。';
+              rotateTitle.textContent = t('rotateBrowserTitle');
+              rotateDesc.textContent = t('rotateBrowserDesc');
             }
           }
           const bottomSpace = availBottom - geom.bottom;
@@ -495,13 +516,9 @@
         const dev = detectDeviceContext(win);
         if (!canUseFullscreen(doc)) {
           if (dev.isPWA) {
-            showToast('ホーム画面から全画面（Webアプリ）モードで起動中です。');
+            showToast(t('fsToastPwa'));
           } else {
-            showToast(
-              dev.isIOS
-                ? 'iPhoneでは共有メニューから「ホーム画面に追加」し、ホーム画面から起動すると全画面でプレイできます。'
-                : 'お使いのブラウザーでは全画面表示を利用できません。このまま通常表示でプレイできます。'
-            );
+            showToast(dev.isIOS ? t('fsToastIos') : t('fsToastUnsupported'));
           }
           return;
         }
@@ -518,18 +535,10 @@
             }
           }
           if (!ok) {
-            showToast(
-              dev.isIOS
-                ? 'iPhoneでは共有メニューから「ホーム画面に追加」すると全画面でプレイできます。'
-                : '全画面表示に切り替えられませんでした。通常表示のままプレイできます。'
-            );
+            showToast(dev.isIOS ? t('fsToastIosShort') : t('fsToastFailed'));
           }
         } catch {
-          showToast(
-            dev.isIOS
-              ? 'iPhoneでは共有メニューから「ホーム画面に追加」し、ホーム画面から起動すると全画面でプレイできます。'
-              : 'この環境では全画面表示に切り替えられませんでした。通常表示のままプレイできます。'
-          );
+          showToast(dev.isIOS ? t('fsToastIos') : t('fsToastEnvFailed'));
         } finally {
           schedulePaint(true);
         }
@@ -631,6 +640,10 @@
       },
     };
 
+    if (win.ELSEN_I18N && typeof win.ELSEN_I18N.onChange === 'function') {
+      win.ELSEN_I18N.onChange(() => syncStaticShellLanguage());
+    }
+    syncStaticShellLanguage();
     paint();
   }
 

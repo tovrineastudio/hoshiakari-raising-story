@@ -94,8 +94,25 @@ load=function(){const x=legacyLoad();if(!x)return null;let raw={};try{raw=JSON.p
  if(!raw.milestones){for(const [id,trigger] of Object.entries(MILESTONE_TURNS))if(x.turn>trigger&&!x.run?.pending)x.milestones[id]=true;if(x.seen.dream)x.milestones.dream_young=true}
  if(x.run){x.run.milestoneDrawn=typeof raw.run?.milestoneDrawn==='boolean'?raw.run.milestoneDrawn:false;x.run.eventPage=Math.max(0,Math.floor(Number(raw.run?.eventPage)||0));x.run.eventMode=['story','choices','outcome'].includes(raw.run?.eventMode)?raw.run.eventMode:'story';x.run.eventChoice=Number.isInteger(raw.run?.eventChoice)?raw.run.eventChoice:null;x.run.eventEffectApplied=raw.run?.eventEffectApplied===true||x.run.eventMode==='outcome';if(x.run.pending==='dream')x.run.pending='dream_young';if(x.run.pending&&MILESTONE_IDS.includes(x.run.pending))x.run.milestoneDrawn=true}
  return x};
+const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.()&&window.ELSEN_EN);
+const EN=()=>window.ELSEN_EN;
+const statLabel=k=>isEn()?EN().stats[k]||k:k;
+const seasonLabel=t=>{const ja=season(t);return isEn()?EN().seasons[ja]||ja:ja};
+const periodLabel=t=>{if(!isEn())return period(t);const [a,b]=monthRange(t),m=EN().months;return `${m[a-1]}–${m[b-1]} · ${seasonLabel(t)}`};
+const monthRangeLabel=t=>{const [a,b]=monthRange(t);if(!isEn())return `${a}〜${b}月`;const m=EN().months;return `${m[a-1]}–${m[b-1]}`};
+const quoteDisplay=q=>isEn()?EN().translateQuote(q,s?.name):String(q||'');
+const logDisplay=line=>isEn()?EN().translateLogLine(line):String(line||'');
+function syncStaticChrome(){
+ const en=isEn(),ui=en?EN().ui:null;
+ const eb=document.querySelector('.topbar .eyebrow'),h1=document.querySelector('.topbar h1'),sb=$('#saveBtn'),hb=$('#homeBtn'),ft=document.querySelector('footer');
+ if(eb)eb.textContent=en?ui.topbarEyebrow:'ELSEN KINGDOM · 王都リーヴェルク';
+ if(h1)h1.textContent=en?ui.topbarTitle:'星灯りの育成物語';
+ if(sb)sb.textContent=en?ui.topbarSave:'記録を保存';
+ if(hb)hb.textContent=en?ui.topbarHome:'タイトルへ';
+ if(ft)ft.textContent=en?ui.footerText:'世界設定 Ver.1.0 · 全36ターン · 記録はこのブラウザに保存されます · © 2026 Tovrinea Studio';
+}
 function openSystemDialog({message,confirmLabel='OK',cancelLabel='',onConfirm=null}){let dlg=document.getElementById('elsenSystemDialog');if(!dlg){dlg=document.createElement('dialog');dlg.id='elsenSystemDialog';dlg.className='name-dialog';document.body.appendChild(dlg)}dlg.innerHTML=`<h2 style="margin-bottom:20px;font-size:clamp(18px,2vw,24px)">${escapeHtml(message)}</h2><div class="name-dialog-buttons">${cancelLabel?`<button type="button" id="elsenSysCancel">${escapeHtml(cancelLabel)}</button>`:''}<button type="button" id="elsenSysConfirm" class="name-confirm">${escapeHtml(confirmLabel)}</button></div>`;const cancelBtn=dlg.querySelector('#elsenSysCancel'),confirmBtn=dlg.querySelector('#elsenSysConfirm');if(cancelBtn)cancelBtn.onclick=()=>dlg.close();confirmBtn.onclick=()=>{dlg.close();if(onConfirm)onConfirm()};if(dlg.open)dlg.close();dlg.showModal();confirmBtn.focus()}
-function save(){if(!s)return;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{openSystemDialog({message:'このブラウザでは保存できません。空き容量やプライベートモードをご確認ください。'})}}
+function save(){if(!s)return;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{openSystemDialog({message:isEn()?EN().ui.saveError:'このブラウザでは保存できません。空き容量やプライベートモードをご確認ください。'})}}
 function snapshot(x=s){return {stats:{...x.stats},gold:x.gold,fatigue:x.fatigue,stress:x.stress,trust:x.trust}}
 function delta(a,b){const out=[];for(const k of STAT)if(a.stats[k]!==b.stats[k])out.push([k,b.stats[k]-a.stats[k]]);for(const [k,key] of [['所持金','gold'],['疲労','fatigue'],['ストレス','stress'],['信頼度','trust']])if(a[key]!==b[key])out.push([k,b[key]-a[key]]);return out}
 function change(e){for(const [k,v] of Object.entries(e)){if(STAT.includes(k)){s.stats[k]=clamp(s.stats[k]+v);if(s.stats[k]>=100)s.growthCarry[k]=0}else if(k==='所持金')s.gold=money(s.gold+v);else if(k==='疲労')s.fatigue=clamp(s.fatigue+v);else if(k==='ストレス')s.stress=clamp(s.stress+v);else if(k==='信頼度'){const previous=s.trust;s.trust=clamp(s.trust+v);if(previous<100&&s.trust===100&&!s.trust100&&s.turn<TOTAL-1&&s.phase!=='ending')s.trust100={status:'pending',age:age(s.turn),page:0}}}}
@@ -115,19 +132,23 @@ function injuryChance(k){if(!['sword','adventure'].includes(k)||s.fatigue<BALANC
 function planEstimate(){let balance=s.gold;const deficits=[];for(const [i,k] of s.plan.entries()){const a=ACT[k];if(a.cost>0){if(balance<a.cost){deficits.push(i+1);continue}balance-=a.cost}else if(k==='work')balance+=workIncome()}return {balance,deficits}}
 function effects(k){const a=ACT[k];return `${a.cost>0?'費用 '+a.cost:a.cost<0?'収入 '+(-a.cost):'無料'}G · ${Object.entries(a.stats).map(([x,v])=>x+'+'+v).join(' / ')||'回復'} · 疲労${a.fatigue>0?'+':''}${a.fatigue}`}
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function topButtons(){ $('#saveBtn').hidden=!s;$('#homeBtn').hidden=!s;$('#saveBtn').onclick=()=>{save();openSystemDialog({message:'育成記録を保存しました。'})};$('#homeBtn').onclick=()=>{clearTimeout(timer);s.phase=s.phase==='run'||s.phase==='event'?s.phase:s.phase;save();s=null;render()}}
+function topButtons(){ $('#saveBtn').hidden=!s;$('#homeBtn').hidden=!s;$('#saveBtn').onclick=()=>{save();openSystemDialog({message:isEn()?EN().ui.saveSuccess:'育成記録を保存しました。'})};$('#homeBtn').onclick=()=>{clearTimeout(timer);s.phase=s.phase==='run'||s.phase==='event'?s.phase:s.phase;save();s=null;render()}}
 function render(){topButtons();if(!s)return title();if(s.phase==='main')main();else if(s.phase==='run')running();else if(s.phase==='event')eventView();else if(s.phase==='result')result();else ending()}
 // 将来オープニングを挿入するときは、名前確定後の遷移をこの関数で差し替える。
 function beginNewGameWithName(name){s=initial(name);s.phase='opening';s.opening={page:0,version:3};save();render()}
 function title(){
- const available=!!load();
- $('#app').innerHTML=`<section class="title-screen" aria-label="星灯りの育成物語 タイトル画面"><div class="title-stage"><img class="title-art" src="assets/title_screen.webp?v=63" alt="星灯りの育成物語。少女と綴る、六年間の物語。" draggable="false"><button type="button" class="title-hit title-hit-new" id="newBtn" aria-label="はじめから"></button><button type="button" class="title-hit title-hit-continue" id="continueBtn" aria-label="つづきから"></button><p class="title-message" id="titleMessage" role="status" aria-live="polite"></p><p class="title-credit">© 2026 Tovrinea Studio</p></div><dialog id="nameDialog" class="name-dialog" aria-labelledby="nameDialogTitle"><form id="nameForm" novalidate><h2 id="nameDialogTitle">この子の名前を決めてください</h2><label for="girlName">少女の名前</label><input id="girlName" name="girlName" type="text" maxlength="20" value="リリア" autocomplete="off" required><p class="name-error" id="nameError" role="alert" aria-live="polite"></p><div class="name-dialog-buttons"><button type="button" id="nameBack">もどる</button><button type="submit" class="name-confirm">この名前で始める</button></div></form></dialog></section>`;
+ const available=!!load(),en=isEn(),ui=en?EN().ui:null;
+ const artSrc=en?'assets/title_screen_en.webp?v=1':'assets/title_screen.webp?v=63';
+ const defaultName=en?EN().defaultName:'リリア';
+ const langAria=window.ELSEN_I18N?window.ELSEN_I18N.shell('langSwitchAria'):'Switch language';
+ $('#app').innerHTML=`<section class="title-screen" aria-label="${escapeHtml(en?ui.titleAria:'星灯りの育成物語 タイトル画面')}"><div class="title-stage"><img class="title-art" src="${artSrc}" alt="${escapeHtml(en?ui.titleArtAlt:'星灯りの育成物語。少女と綴る、六年間の物語。')}" draggable="false"><button type="button" class="lang-toggle title-lang-toggle" id="titleLangBtn" aria-label="${escapeHtml(langAria)}" title="${escapeHtml(langAria)}"><span class="${!en?'active':''}">JP</span><span class="lang-sep" aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button><button type="button" class="title-hit title-hit-new" id="newBtn" aria-label="${escapeHtml(en?ui.newGameAria:'はじめから')}"></button><button type="button" class="title-hit title-hit-continue" id="continueBtn" aria-label="${escapeHtml(en?ui.continueAria:'つづきから')}"></button><p class="title-message" id="titleMessage" role="status" aria-live="polite"></p><p class="title-credit">© 2026 Tovrinea Studio</p></div><dialog id="nameDialog" class="name-dialog" aria-labelledby="nameDialogTitle"><form id="nameForm" novalidate><h2 id="nameDialogTitle">${escapeHtml(en?ui.nameDialogTitle:'この子の名前を決めてください')}</h2><label for="girlName">${escapeHtml(en?ui.nameLabel:'少女の名前')}</label><input id="girlName" name="girlName" type="text" maxlength="20" value="${escapeHtml(defaultName)}" autocomplete="off" required><p class="name-error" id="nameError" role="alert" aria-live="polite"></p><div class="name-dialog-buttons"><button type="button" id="nameBack">${escapeHtml(en?ui.nameBack:'もどる')}</button><button type="submit" class="name-confirm">${escapeHtml(en?ui.nameConfirm:'この名前で始める')}</button></div></form></dialog></section>`;
  const dialog=$('#nameDialog'),input=$('#girlName'),error=$('#nameError');
- $('#newBtn').onclick=()=>{error.textContent='';input.value='リリア';dialog.showModal();input.focus();input.select()};
+ $('#titleLangBtn').onclick=()=>{window.ELSEN_I18N?.toggleLang?.()};
+ $('#newBtn').onclick=()=>{error.textContent='';input.value=defaultName;dialog.showModal();input.focus();input.select()};
  $('#nameBack').onclick=()=>dialog.close();
- $('#nameForm').onsubmit=event=>{event.preventDefault();const name=input.value.trim();if(!name){error.textContent='名前を入力してください。';input.focus();return}const startNew=()=>{dialog.close();beginNewGameWithName(name)};if(available){openSystemDialog({message:'現在の記録が上書きされます。新しい育成を始めますか？',confirmLabel:'上書きして始める',cancelLabel:'もどる',onConfirm:startNew});return}startNew()};
+ $('#nameForm').onsubmit=event=>{event.preventDefault();const name=input.value.trim();if(!name){error.textContent=en?ui.nameRequired:'名前を入力してください。';input.focus();return}const startNew=()=>{dialog.close();beginNewGameWithName(name)};if(available){openSystemDialog({message:en?ui.overwriteMsg:'現在の記録が上書きされます。新しい育成を始めますか？',confirmLabel:en?ui.overwriteConfirm:'上書きして始める',cancelLabel:en?ui.cancel:'もどる',onConfirm:startNew});return}startNew()};
  input.oninput=()=>{error.textContent=''};
- $('#continueBtn').onclick=()=>{const saved=load();if(!saved){$('#titleMessage').textContent='保存された育成記録がありません。';return}s=saved;render();if(s?.phase==='run')scheduleStep()};
+ $('#continueBtn').onclick=()=>{const saved=load();if(!saved){$('#titleMessage').textContent=en?ui.noSave:'保存された育成記録がありません。';return}s=saved;render();if(s?.phase==='run')scheduleStep()};
 }
 function bar(k,v){return `<div class="stat-row"><span>${k}</span><div class="bar"><div class="fill" style="width:${v}%"></div></div><strong>${v}</strong></div>`}
 function main(){const fee=s.plan.reduce((sum,k)=>sum+Math.max(0,ACT[k].cost),0),income=s.plan.reduce((sum,k)=>sum+Math.max(0,-ACT[k].cost),0);let balance=s.gold;let deficits=[];s.plan.forEach((k,i)=>{balance-=ACT[k].cost;if(balance<0){deficits.push(i+1);balance=0}});const high=s.fatigue>=65||s.stress>=70;$('#app').innerHTML=`<div class="dashboard"><div class="side-stack"><section class="panel identity"><div class="portrait">✧</div><h2>${escapeHtml(s.name)}</h2><p>好奇心旺盛な、城下町の少女</p><div class="date-line"><div><strong>${age(s.turn)}歳</strong><small>現在の年齢</small></div><div><strong>${season(s.turn)}</strong><small>季節</small></div><div><strong>${s.turn+1} / 36</strong><small>ターン</small></div></div><p style="margin-top:14px">残り ${TOTAL-s.turn} ターン</p></section><section class="panel"><div class="panel-head"><h2>生活のようす</h2></div><div class="panel-pad"><div class="resource-list"><div class="resource"><span>所持金</span><strong>${s.gold} G</strong></div><div class="resource"><span>信頼度</span><strong>${s.trust}<small>/ 100</small></strong></div><div class="resource"><span>疲労</span><strong>${s.fatigue}<small>/ 100</small></strong></div><div class="resource"><span>ストレス</span><strong>${s.stress}<small>/ 100</small></strong></div></div></div></section></div><div class="main-stack"><section class="panel"><div class="panel-head"><h2>能力の記録</h2><span class="tag">最大 100</span></div><div class="panel-pad stats">${STAT.map(k=>bar(k,s.stats[k])).join('')}</div></section><section class="panel"><div class="panel-head"><h2>2か月の予定</h2><span class="turn-badge">第${s.turn+1}ターン</span></div><div class="panel-pad"><p class="section-note">4つの行動を自由に組み合わせましょう。同じ行動も選べます。次のターンにも予定を引き継ぎます。</p><div class="schedule-grid">${s.plan.map((k,i)=>`<div class="slot"><label for="slot${i}">予定 ${i+1} / 4</label><select id="slot${i}" data-slot="${i}">${Object.entries(ACT).map(([id,a])=>`<option value="${id}" ${k===id?'selected':''}>${a.name}</option>`).join('')}</select><p class="effect" id="effect${i}">${effects(k)}</p></div>`).join('')}</div><div class="cost"><div><strong id="estimate">費用 ${fee} G ／ 収入 ${income} G</strong><small>行動は上から順番に実行されます。所持金 ${s.gold} G</small></div><span id="estimateBalance" class="tag">見込み残高 ${balance} G</span></div><div id="planWarning">${deficits.length?`<div class="warning">予定 ${deficits.join('・')} はその時点で資金不足になる見込みです。実行時に無料の休養へ切り替わります。</div>`:''}</div>${high?'<div class="warning">疲労またはストレスが高い状態です。成長効率が落ち、武術・冒険中の体調不良の危険が増します。休養をおすすめします。</div>':''}<div class="actions"><button id="restPlan">休養中心にする</button><button class="primary" id="startTurn">育成開始　→</button></div></div></section><div class="speech">${escapeHtml(s.quote)}</div></div></div><div style="text-align:right"><button class="debug-toggle" id="debugToggle">開発・確認用設定 ${debugOpen?'▲':'▼'}</button></div><div id="debugMount"></div>`;document.querySelectorAll('[data-slot]').forEach(el=>el.onchange=()=>{s.plan[+el.dataset.slot]=el.value;save();main()});$('#restPlan').onclick=()=>{s.plan=['rest','work','rest','rest'];save();main()};$('#startTurn').onclick=startTurn;$('#debugToggle').onclick=()=>{debugOpen=!debugOpen;main()};if(debugOpen)renderDebug()}
@@ -178,28 +199,55 @@ function step(){
  }
  s.run.logs.push(log);s.run.executed.push(s.last);s.run.index++;if(s.run.index===4){finishActions();return}save();running();scheduleStep()}
 function sceneKey(){if(!s.run?.index)return ACT[s.plan[0]]?s.plan[0]:'rest';return ACT[s.last]?s.last:ACT[s.plan[s.run.index-1]]?s.plan[s.run.index-1]:'rest'}
-function novelLine(k){const lines=NOVEL_MEDIA[k].lines,log=s.run.logs[s.run.index-1]||'';if(log.includes('変更した'))return '「少し無理をしていたみたい。今日はゆっくり休むね。」';if(s.fatigue>=80)return '「ちょっと疲れちゃった。休みながら頑張りたいな……。」';if(s.stress>=75)return '「今日はうまく集中できないかも……。」';return lines[(s.turn+s.run.index-1+lines.length)%lines.length]}
+function novelLine(k){
+ const en=isEn(),log=s.run.logs[s.run.index-1]||'';
+ if(en){
+  const st=EN().novelStatusLines,lines=EN().novelMedia[k]?.lines||NOVEL_MEDIA[k].lines;
+  if(log.includes('変更した'))return st.forcedRest;
+  if(s.fatigue>=80)return st.tired;
+  if(s.stress>=75)return st.stressed;
+  return lines[(s.turn+s.run.index-1+lines.length)%lines.length];
+ }
+ const lines=NOVEL_MEDIA[k].lines;
+ if(log.includes('変更した'))return '「少し無理をしていたみたい。今日はゆっくり休むね。」';
+ if(s.fatigue>=80)return '「ちょっと疲れちゃった。休みながら頑張りたいな……。」';
+ if(s.stress>=75)return '「今日はうまく集中できないかも……。」';
+ return lines[(s.turn+s.run.index-1+lines.length)%lines.length];
+}
 function imageOrFallback(url,cls,fallback=''){return `<img class="${cls}" src="${escapeHtml(url)}" data-fallback="${escapeHtml(fallback)}" alt="" onerror="if(this.dataset.fallback){const next=this.dataset.fallback;this.dataset.fallback='';this.src=next}else{this.hidden=true}" loading="eager">`}
-function running(){const r=s.run,k=sceneKey(),scene=NOVEL_MEDIA[k],present=r.index>0;const first=monthRange(s.turn)[0];$('#app').innerHTML=`<section class="novel-screen" aria-label="育成中ノベル画面"><div class="novel-stage scene-${k}"><div class="novel-backdrop"></div>${imageOrFallback('assets/'+scene.background,'novel-background') }<div class="novel-character">${imageOrFallback(scenePortrait(k,age(s.turn)),'novel-portrait',scenePortraitFallback(k,age(s.turn)))}</div><div class="novel-location">${escapeHtml(scene.place)} ・ ${first}〜${first+1}月</div><div class="novel-controls"><button id="novelFast" class="novel-control" aria-pressed="${fast&&!skipMode}">▶▶ ${fast&&!skipMode?'通常速度':'早送り'}</button><button id="novelSkip" class="novel-control" aria-pressed="${skipMode}">⏭ ${skipMode?'スキップ中':'スキップ'}</button></div><div class="novel-dialogue"><div class="novel-name">${escapeHtml(s.name)}</div><p aria-live="polite">${escapeHtml(present?novelLine(k):'「さて、今度の2か月も頑張ろう！」')}</p><span class="novel-counter">${Math.min(r.index+1,4)} / 4</span></div></div></section>`;$('#novelFast').onclick=()=>{if(skipMode){skipMode=false;fast=true}else fast=!fast;running();scheduleStep()};$('#novelSkip').onclick=()=>{skipMode=true;fast=false;running();scheduleStep()}}
+function running(){
+ const r=s.run,k=sceneKey(),scene=NOVEL_MEDIA[k],present=r.index>0,en=isEn(),ui=en?EN().ui:null;
+ const place=en?(EN().novelMedia[k]?.place||scene.place):scene.place;
+ const monthsText=monthRangeLabel(s.turn);
+ const lineText=present?novelLine(k):(en?EN().novelStatusLines.turnStart:'「さて、今度の2か月も頑張ろう！」');
+ $('#app').innerHTML=`<section class="novel-screen" aria-label="${escapeHtml(en?ui.novelAria:'育成中ノベル画面')}"><div class="novel-stage scene-${k}"><div class="novel-backdrop"></div>${imageOrFallback('assets/'+scene.background,'novel-background') }<div class="novel-character">${imageOrFallback(scenePortrait(k,age(s.turn)),'novel-portrait',scenePortraitFallback(k,age(s.turn)))}</div><div class="novel-location">${escapeHtml(place)}${en?' · ':' ・ '}${escapeHtml(monthsText)}</div><div class="novel-controls"><button id="novelFast" class="novel-control" aria-pressed="${fast&&!skipMode}">▶▶ ${fast&&!skipMode?(en?ui.novelNormal:'通常速度'):(en?ui.novelFast:'早送り')}</button><button id="novelSkip" class="novel-control" aria-pressed="${skipMode}">⏭ ${skipMode?(en?ui.novelSkipping:'スキップ中'):(en?ui.novelSkip:'スキップ')}</button></div><div class="novel-dialogue"><div class="novel-name">${escapeHtml(s.name)}</div><p aria-live="polite">${escapeHtml(lineText)}</p><span class="novel-counter">${Math.min(r.index+1,4)} / 4</span></div></div></section>`;
+ $('#novelFast').onclick=()=>{if(skipMode){skipMode=false;fast=true}else fast=!fast;running();scheduleStep()};
+ $('#novelSkip').onclick=()=>{skipMode=true;fast=false;running();scheduleStep()};
+}
 function eventView(){
  const id=s.run.pending,injury=id==='injury',e=EVENTS.find(x=>x.id===id);
  if(!injury&&!e){s.phase='run';s.run.pending=null;save();render();scheduleStep();return}
+ const en=isEn(),ui=en?EN().ui:null,enStory=en?EN().events[id]:null;
  const story=window.ELSEN_EVENT_STORY?.[id];
- const title=injury?'訓練中の体調不良':story?.title||e.title;
+ const title=en&&enStory?enStory.title:(injury?'訓練中の体調不良':story?.title||e.title);
  const repeat=SEASONAL_EVENTS.has(id)&&Number.isInteger(s.seasonYears[id]);
- const description=injury?'疲れがたまったまま頑張りすぎて、足を痛めてしまった。治療と休養が必要だ。大きな後遺症は残らない。':repeat&&EVENT_REPEAT_TEXT[id]?EVENT_REPEAT_TEXT[id]:story?.description||e.text;
+ const description=en&&enStory?enStory.description:(injury?'疲れがたまったまま頑張りすぎて、足を痛めてしまった。治療と休養が必要だ。大きな後遺症は残らない。':repeat&&EVENT_REPEAT_TEXT[id]?EVENT_REPEAT_TEXT[id]:story?.description||e.text);
  const choices=injury?[['医師の治療を受ける',{所持金:-45,疲労:-35,ストレス:-15,信頼度:3}],['家でゆっくり休む',{疲労:-27,ストレス:-10,信頼度:2}]]:e.choices;
  const resolveName=text=>String(text).replace(/\{\{name\}\}/g,s.name);
- const ageLine=SEASONAL_AGE_LINES[id]?.[Math.min(2,Math.max(0,Math.floor((age(s.turn)-12)/2)))];
- const opening=injury?['ちょっと無理しちゃったみたい……。']:(story?.opening||['どうしたらいいと思う？']).map((line,i)=>i===0&&ageLine?ageLine:line);
- const outcome=injury?'治療と休養を選び、少女は少しずつ落ち着きを取り戻した。':story?.choices[s.run.eventChoice]?.outcome||'選んだ行動を終えた。';
- const reactions=injury?['ありがとう。少し休んだらまた頑張れるよ。']:story?.choices[s.run.eventChoice]?.reactions||['話を聞いてくれて、うれしい！'];
+ const ageTier=Math.min(2,Math.max(0,Math.floor((age(s.turn)-12)/2)));
+ const ageLine=(en?EN().seasonalAgeLines[id]:SEASONAL_AGE_LINES[id])?.[ageTier];
+ const baseOpening=en&&enStory?enStory.opening:(injury?['ちょっと無理しちゃったみたい……。']:(story?.opening||['どうしたらいいと思う？']));
+ const opening=baseOpening.map((line,i)=>i===0&&ageLine?ageLine:line);
+ const jaReactions=injury?['ありがとう。少し休んだらまた頑張れるよ。']:story?.choices[s.run.eventChoice]?.reactions||['話を聞いてくれて、うれしい！'];
+ const outcome=en&&enStory?(injury?enStory.outcome:enStory.choices?.[s.run.eventChoice]?.outcome||'You completed the chosen activity.'):(injury?'治療と休養を選び、少女は少しずつ落ち着きを取り戻した。':story?.choices[s.run.eventChoice]?.outcome||'選んだ行動を終えた。');
+ const reactions=en&&enStory?(injury?enStory.reactions:enStory.choices?.[s.run.eventChoice]?.reactions||['Thank you for listening!']):jaReactions;
  const frames=s.run.eventMode==='outcome'?[...endingPages(outcome).map(text=>({text,speaker:false})),...reactions.map(text=>({text,speaker:true}))]:[...endingPages(description).map(text=>({text,speaker:false})),...opening.map(text=>({text,speaker:true}))];
  const page=Math.min(s.run.eventPage||0,frames.length),selecting=s.run.eventMode==='choices',isOutcome=s.run.eventMode==='outcome';
  const current=frames[Math.min(page,frames.length-1)];
  const speaker=!selecting&&current.speaker?s.name:'';
  const image=EVENT_MEDIA[id],art=image?imageOrFallback('assets/'+image,'event-art'):'';
- $('#app').innerHTML=`<section class="novel-screen event-screen" aria-label="イベントノベル画面"><div class="novel-stage event-stage"><div class="novel-backdrop event-backdrop"></div>${art}<div class="novel-location event-location">${escapeHtml(title)}</div>${selecting?`<div class="event-choices" aria-label="選択肢">${choices.map(([label],i)=>`<button data-choice="${i}">${i+1}. ${escapeHtml(story?.choices[i]?.label||label)}</button>`).join('')}</div>`:''}<div class="novel-dialogue event-dialogue">${speaker?`<div class="novel-name">${escapeHtml(speaker)}</div>`:''}<p>${escapeHtml(resolveName(selecting?'どんな言葉をかけますか？':current.text))}</p>${!selecting?`<button id="eventAdvance" class="event-advance" aria-label="次の文章へ">${page===frames.length-1?(isOutcome?'育成へ戻る':'選択肢へ'):'次へ ▾'}</button>`:''}</div></div></section>`;
+ const choiceLabel=i=>en&&enStory?.choices?.[i]?.label?enStory.choices[i].label:(story?.choices[i]?.label||choices[i][0]);
+ $('#app').innerHTML=`<section class="novel-screen event-screen" aria-label="${escapeHtml(en?ui.eventAria:'イベントノベル画面')}"><div class="novel-stage event-stage"><div class="novel-backdrop event-backdrop"></div>${art}<div class="novel-location event-location">${escapeHtml(title)}</div>${selecting?`<div class="event-choices" aria-label="${escapeHtml(en?ui.choicesAria:'選択肢')}">${choices.map((_,i)=>`<button data-choice="${i}">${i+1}. ${escapeHtml(choiceLabel(i))}</button>`).join('')}</div>`:''}<div class="novel-dialogue event-dialogue">${speaker?`<div class="novel-name">${escapeHtml(speaker)}</div>`:''}<p>${escapeHtml(resolveName(selecting?(en?ui.choosePrompt:'どんな言葉をかけますか？'):current.text))}</p>${!selecting?`<button id="eventAdvance" class="event-advance" aria-label="${escapeHtml(en?ui.next:'次の文章へ')}">${page===frames.length-1?(isOutcome?(en?ui.backToTraining:'育成へ戻る'):(en?ui.toChoices:'選択肢へ')):(en?ui.next:'次へ ▾')}</button>`:''}</div></div></section>`;
  if(!selecting){const advance=()=>{if(s?.phase!=='event'||s.run?.pending!==id||s.run.eventPage!==page||s.run.eventMode!==(isOutcome?'outcome':'story'))return;
   if(isOutcome&&page===frames.length-1){s.run.pending=null;s.phase=s.run.debug?'main':'run';if(s.run.debug)s.run=null;save();render();if(s.phase==='run')scheduleStep();return}
   if(!isOutcome&&page===frames.length-1){s.run.eventMode='choices';s.run.eventPage=0}else s.run.eventPage=page+1;
@@ -212,7 +260,8 @@ function eventView(){
   if(SEASONAL_EVENTS.has(id))s.seasonYears[id]=Math.floor(s.turn/6);
   if(MILESTONE_IDS.includes(id))s.milestones[id]=true;
   if(id!=='injury')s.seen[id]=true;
-  s.quote=`「${resolveName(reactions.at(-1))}」`;
+  const savedReaction=injury?'ありがとう。少し休んだらまた頑張れるよ。':(story?.choices[index]?.reactions?.at(-1)||'話を聞いてくれて、うれしい！');
+  s.quote=`「${resolveName(savedReaction)}」`;
   save();render()
  })
 }
@@ -255,17 +304,84 @@ function completeTurn(){if(s.phase!=='run'||s.run.index!==4||s.run.pending)retur
 function result(){const before=s.run.before,after=snapshot(),changes=delta(before,after);$('#app').innerHTML=`<section class="panel center"><div class="panel-pad"><span class="kicker">TURN COMPLETE · ${s.turn} / 36</span><h2 class="phase-heading">第${s.turn}ターンの育成結果</h2><p class="section-note">${s.turn>=TOTAL?'6年間の育成が終わりました。':'2か月が過ぎました。次の季節へ進みましょう。'}</p><div class="log-list">${s.run.logs.map(x=>`<div class="log-entry">${escapeHtml(x)}</div>`).join('')}</div><h2>今回の変化</h2><div class="result-grid">${changes.length?changes.map(([k,v])=>`<div class="delta"><span>${k}</span><strong class="${v>=0?'positive':'negative'}">${v>0?'+':''}${v}</strong></div>`).join(''):'<p>数値の変化はありませんでした。</p>'}</div><div class="speech">${escapeHtml(s.quote)}</div><div class="actions"><button class="primary" id="nextTurn">${s.turn>=TOTAL?'18歳の未来を見る':'次のターンへ →'}</button></div></div></section>`;$('#nextTurn').onclick=()=>{if(s.turn>=TOTAL)finish(false);else{s.phase='main';s.run=null;save();render()}}}
 function pickEnding(){const candidates=ENDINGS.filter(e=>e.ok(s)).sort((a,b)=>b.score(s)-a.score(s));return candidates[0]||{name:'一般市民',text:'王都リーヴェルクで穏やかな暮らしを始めた。石畳の通りで友人たちと笑い合い、好きなことを大切にしながら、自分らしい毎日を紡いだ。'}}
 function finish(debug){const e=pickEnding();s.ending={name:e.name,text:e.text,debug:!!debug,page:0,pageLayoutVersion:2};s.phase='ending';s.run=null;save();render()}
-// 文章の末尾を失わないよう句点区切りで短いページに分ける。ページ位置のみ保存する。
-function endingPages(text,limit=83){const sentences=String(text).match(/[^。！？]+[。！？]?/g)||[text];const pages=[];let chunk='';for(const sentence of sentences){if(chunk&&chunk.length+sentence.length>limit){pages.push(chunk);chunk=''}chunk+=sentence}if(chunk)pages.push(chunk);return pages}
+// 文章の末尾を失わないよう句点区切りで短いページに分ける。英語時は文末記号と適切な文字数上限で分割する。
+function endingPages(text,limit=83){
+ const raw=String(text||'').trim();
+ if(!raw)return [''];
+ if(isEn()){
+  const enLimit=limit>=110?195:148;
+  const sentences=(raw.match(/[^.!?…]+(?:[.!?…]+(?:["”’])?)?/g)||[raw]).map(x=>x.trim()).filter(Boolean);
+  const pages=[];let chunk='';
+  const pushWithWrap=str=>{
+   if(str.length<=enLimit){pages.push(str);return}
+   const words=str.split(/\s+/);let part='';
+   for(const w of words){if(part&&part.length+1+w.length>enLimit){pages.push(part);part=w}else part=part?part+' '+w:w}
+   if(part)pages.push(part);
+  };
+  for(const sentence of sentences){
+   if(chunk&&chunk.length+1+sentence.length>enLimit){pushWithWrap(chunk);chunk=sentence}
+   else chunk=chunk?chunk+' '+sentence:sentence;
+  }
+  if(chunk)pushWithWrap(chunk);
+  return pages.length?pages:[raw];
+ }
+ const sentences=raw.match(/[^。！？]+[。！？]?/g)||[raw];const pages=[];let chunk='';for(const sentence of sentences){if(chunk&&chunk.length+sentence.length>limit){pages.push(chunk);chunk=''}chunk+=sentence}if(chunk)pages.push(chunk);return pages;
+}
 const TRUST_EPILOGUE={high:'「ねえ、覚えてる？ はじめてこの家に来た日のこと。最初はちょっと緊張してたけど……今は、ここが大切な居場所だって思ってる。六年間、ずっとそばにいてくれてありがとう。これからも、よろしくね！」',middle:'「六年間、いろんなことがあったね。まだうまく言えないこともあるけど、ここで教えてもらったことは忘れないよ。今までありがとう。これからも、少しずつ頑張っていくね。」',low:'「六年間、ありがとう。本当は、もっと話したかったこともあるんだ。でも、なかなか言い出せなくて……。いつか、ちゃんと自分の気持ちを話せるようになれたらいいな。」'};
 const TRUST_100_EPILOGUE='いつかふたりで見上げた、あの夜の星空。少女は今、自分の選んだ道へと歩き出していく。あの日の星灯りのように、ともに過ごした時間は、これからも彼女の心を優しく照らし続けるだろう。';
-function endingSequence(jobName,legacy=false){const story=window.ELSEN_ENDING_STORY,job=story?.jobs?.[jobName]||story?.jobs?.['一般市民'];if(!story||!job)return[];const sequence=[];const limit=legacy?83:115;const append=(stage,title,image,text,type='narration')=>{for(const part of endingPages(text,limit))sequence.push({stage,title,image,type,text:part})};const appendLines=(stage,title,image,lines)=>{if(legacy){for(const line of lines)sequence.push({stage,title,image,type:'dialogue',speaker:'{{name}}',text:line})}else appendDialogue(stage,title,image,lines.join(''))};const appendDialogue=(stage,title,image,text)=>{for(const part of endingPages(text,limit))sequence.push({stage,title,image,type:'dialogue',speaker:'{{name}}',text:part})};append('prologue',story.prologue.title,story.prologue.image,story.prologue.body);appendLines('prologue',story.prologue.title,story.prologue.image,story.prologue.lines);append('career',job.title,job.image,job.body);appendLines('career',job.title,job.image,job.lines);append('later','数年後',job.image,job.later);sequence.push({stage:'closing',title:job.title,image:job.image,type:'closing',text:job.closing});append('epilogue',story.epilogue.title,story.epilogue.image,story.epilogue.body);
- const trustLine=s.trust>=75?TRUST_EPILOGUE.high:s.trust<=30?TRUST_EPILOGUE.low:TRUST_EPILOGUE.middle;
- if(s.trust100?.status==='seen')append('epilogue',story.epilogue.title,story.epilogue.image,TRUST_100_EPILOGUE);
- appendDialogue('epilogue',story.epilogue.title,story.epilogue.image,trustLine);
- sequence.push({stage:'epilogue',title:story.epilogue.title,image:story.epilogue.image,type:'closing',text:story.epilogue.closing});return sequence}
-function ending(){const e=s.ending||pickEnding();if(e.completed){endingFinal();return}const pages=endingSequence(e.name,e.pageLayoutVersion!==2);if(!pages.length){$('#app').textContent='エンディングを読み込めませんでした。';return}const index=Math.floor(clamp(Number(e.page)||0,0,pages.length-1)),page=pages[index],finished=index===pages.length-1;const replaceName=value=>String(value||'').replace(/\{\{name\}\}/g,s.name);const speaker=page.speaker?replaceName(page.speaker):'';const stageLabel={prologue:'共通プロローグ',career:'十八歳・職業の物語',later:'数年後の後日談',closing:'新たな旅立ち',epilogue:'共通エピローグ'}[page.stage];$('#app').innerHTML=`<section class="ending-screen" aria-label="エンディング画面"><div class="ending-stage"><div class="ending-fallback"></div>${imageOrFallback('assets/'+page.image,'ending-art')}<div class="ending-location">${escapeHtml(stageLabel)} ・ ${escapeHtml(page.title)}</div><div class="ending-progress">${index+1} / ${pages.length}</div><div class="ending-dialogue ${page.type==='closing'?'ending-closing':''}">${speaker?`<div class="ending-speaker">${escapeHtml(speaker)}</div>`:''}<p>${escapeHtml(replaceName(page.text))}</p><button class="ending-advance" id="endingAdvance" aria-label="${finished?'読み終える':'次の文章へ'}">${finished?'物語を閉じる':'次へ ▾'}</button></div>${finished?`<div class="ending-finish">${escapeHtml(s.name)}の物語は、これからも続いていく。</div>`:''}</div></section>`;const advance=()=>{if(finished){s.ending.completed=true;save();endingFinal();return}s.ending.page=index+1;save();ending()};$('#endingAdvance').onclick=advance;$('.ending-stage').onclick=event=>{if(event.target.closest('button'))return;advance()};}
-function endingFinal(){const e=s.ending||pickEnding();$('#app').innerHTML=`<section class="ending-summary"><div class="ending-summary-card"><span class="kicker">SIX YEARS OF STARLIGHT</span><h2>星灯りの育成物語・完</h2><p>${escapeHtml(s.name)}の未来：${escapeHtml(e.name)}</p><p class="ending-summary-sub">6年間、見守ってくれてありがとう。</p><div class="ending-summary-stats">${STAT.map(k=>`<span>${k} ${s.stats[k]}</span>`).join('')}</div><p class="ending-summary-sub">信頼度 ${s.trust} ／ 所持金 ${s.gold}G ${e.debug?'／ デバッグ判定':''}</p><div class="hero-buttons"><button id="titleBack">タイトルへ</button><button class="primary" id="replay">もう一度育てる</button></div><p class="ending-credit">制作：Tovrinea Studio © 2026</p></div></section>`;$('#titleBack').onclick=()=>{save();s=null;render()};$('#replay').onclick=()=>{openSystemDialog({message:'現在の記録を上書きして新しく始めますか？',confirmLabel:'新しく始める',cancelLabel:'もどる',onConfirm:()=>{s=initial(s.name);save();render()}})}}
+function endingSequence(jobName,legacy=false){
+ const story=window.ELSEN_ENDING_STORY,job=story?.jobs?.[jobName]||story?.jobs?.['一般市民'];if(!story||!job)return[];
+ const en=isEn(),enStory=en?EN().endingStory:null,enJob=enStory?(enStory.jobs[jobName]||enStory.jobs['一般市民']):null;
+ const sequence=[];const limit=legacy?83:115;
+ const append=(stage,title,image,text,type='narration')=>{for(const part of endingPages(text,limit))sequence.push({stage,title,image,type,text:part})};
+ const appendLines=(stage,title,image,lines)=>{if(legacy||en){for(const line of lines){for(const part of endingPages(line,limit))sequence.push({stage,title,image,type:'dialogue',speaker:'{{name}}',text:part})}}else appendDialogue(stage,title,image,lines.join(''))};
+ const appendDialogue=(stage,title,image,text)=>{for(const part of endingPages(text,limit))sequence.push({stage,title,image,type:'dialogue',speaker:'{{name}}',text:part})};
+ const pTitle=en?enStory.prologue.title:story.prologue.title;
+ const pBody=en?enStory.prologue.body:story.prologue.body;
+ const pLines=en?enStory.prologue.lines:story.prologue.lines;
+ const jTitle=en?enJob.title:job.title;
+ const jBody=en?enJob.body:job.body;
+ const jLines=en?enJob.lines:job.lines;
+ const jLater=en?enJob.later:job.later;
+ const jClosing=en?enJob.closing:job.closing;
+ const eTitle=en?enStory.epilogue.title:story.epilogue.title;
+ const eBody=en?enStory.epilogue.body:story.epilogue.body;
+ const eClosing=en?enStory.epilogue.closing:story.epilogue.closing;
+ append('prologue',pTitle,story.prologue.image,pBody);
+ appendLines('prologue',pTitle,story.prologue.image,pLines);
+ append('career',jTitle,job.image,jBody);
+ appendLines('career',jTitle,job.image,jLines);
+ append('later',en?enStory.laterTitle:'数年後',job.image,jLater);
+ sequence.push({stage:'closing',title:jTitle,image:job.image,type:'closing',text:jClosing});
+ append('epilogue',eTitle,story.epilogue.image,eBody);
+ const trustPack=en?enStory.trustEpilogue:TRUST_EPILOGUE;
+ const trustLine=s.trust>=75?trustPack.high:s.trust<=30?trustPack.low:trustPack.middle;
+ if(s.trust100?.status==='seen')append('epilogue',eTitle,story.epilogue.image,en?enStory.trust100Epilogue:TRUST_100_EPILOGUE);
+ appendDialogue('epilogue',eTitle,story.epilogue.image,trustLine);
+ sequence.push({stage:'epilogue',title:eTitle,image:story.epilogue.image,type:'closing',text:eClosing});
+ return sequence;
+}
+function ending(){
+ const e=s.ending||pickEnding(),en=isEn(),ui=en?EN().ui:null;
+ if(e.completed){endingFinal();return}
+ const pages=endingSequence(e.name,e.pageLayoutVersion!==2);
+ if(!pages.length){$('#app').textContent=en?ui.endingLoadError:'エンディングを読み込めませんでした。';return}
+ const index=Math.floor(clamp(Number(e.page)||0,0,pages.length-1)),page=pages[index],finished=index===pages.length-1;
+ const replaceName=value=>String(value||'').replace(/\{\{name\}\}/g,s.name);
+ const speaker=page.speaker?replaceName(page.speaker):'';
+ const stageMap=en?EN().endingStory.stageLabels:{prologue:'共通プロローグ',career:'十八歳・職業の物語',later:'数年後の後日談',closing:'新たな旅立ち',epilogue:'共通エピローグ'};
+ const stageLabel=stageMap[page.stage];
+ $('#app').innerHTML=`<section class="ending-screen" aria-label="${escapeHtml(en?ui.endingAria:'エンディング画面')}"><div class="ending-stage"><div class="ending-fallback"></div>${imageOrFallback('assets/'+page.image,'ending-art')}<div class="ending-location">${escapeHtml(stageLabel)}${en?' · ':' ・ '}${escapeHtml(page.title)}</div><div class="ending-progress">${index+1} / ${pages.length}</div><div class="ending-dialogue ${page.type==='closing'?'ending-closing':''}">${speaker?`<div class="ending-speaker">${escapeHtml(speaker)}</div>`:''}<p>${escapeHtml(replaceName(page.text))}</p><button class="ending-advance" id="endingAdvance" aria-label="${escapeHtml(finished?(en?ui.endingCloseStory:'読み終える'):(en?ui.next:'次の文章へ'))}">${finished?(en?ui.endingCloseStory:'物語を閉じる'):(en?ui.next:'次へ ▾')}</button></div>${finished?`<div class="ending-finish">${escapeHtml(en?ui.endingFinishLine(s.name):`${s.name}の物語は、これからも続いていく。`)}</div>`:''}</div></section>`;
+ const advance=()=>{if(finished){s.ending.completed=true;save();endingFinal();return}s.ending.page=index+1;save();ending()};
+ $('#endingAdvance').onclick=advance;$('.ending-stage').onclick=event=>{if(event.target.closest('button'))return;advance()};
+}
+function endingFinal(){
+ const e=s.ending||pickEnding(),en=isEn(),ui=en?EN().ui:null;
+ const jobDisplay=en?(EN().careers[e.name]?.name||e.name):e.name;
+ $('#app').innerHTML=`<section class="ending-summary"><div class="ending-summary-card"><span class="kicker">SIX YEARS OF STARLIGHT</span><h2>${escapeHtml(en?ui.endingSummaryTitle:'星灯りの育成物語・完')}</h2><p>${escapeHtml(en?ui.endingSummaryFuture(s.name,jobDisplay):`${s.name}の未来：${e.name}`)}</p><p class="ending-summary-sub">${escapeHtml(en?ui.endingSummaryThanks:'6年間、見守ってくれてありがとう。')}</p><div class="ending-summary-stats">${STAT.map(k=>`<span>${escapeHtml(statLabel(k))} ${s.stats[k]}</span>`).join('')}</div><p class="ending-summary-sub">${escapeHtml(en?`Trust ${s.trust} · Gold ${s.gold}G ${e.debug?ui.endingSummaryDebug:''}`:`信頼度 ${s.trust} ／ 所持金 ${s.gold}G ${e.debug?'／ デバッグ判定':''}`)}</p><div class="hero-buttons"><button id="titleBack">${escapeHtml(en?ui.topbarHome:'タイトルへ')}</button><button class="primary" id="replay">${escapeHtml(en?ui.replayBtn:'もう一度育てる')}</button></div><p class="ending-credit">${escapeHtml(en?ui.endingCredit:'制作：Tovrinea Studio © 2026')}</p></div></section>`;
+ $('#titleBack').onclick=()=>{save();s=null;render()};
+ $('#replay').onclick=()=>{openSystemDialog({message:en?ui.replayConfirmMsg:'現在の記録を上書きして新しく始めますか？',confirmLabel:en?ui.replayConfirmBtn:'新しく始める',cancelLabel:en?ui.cancel:'もどる',onConfirm:()=>{s=initial(s.name);save();render()}})};
+}
 // 既存の操作画面を維持しながら、施設と新しい暦を表示する。
 function decorateMain(){
  const date=$('.date-line');if(!date)return;
@@ -286,7 +402,10 @@ function declinePotion(){if(s?.phase!=='main'||s.potion?.turn!==s.turn||s.potion
 function closePotion(){if(s?.phase!=='main'||s.potion?.turn!==s.turn||s.potion.stage!=='feedback')return;s.potion.stage='closed';save();render()}
 main=function(){
  if(typeof window==='undefined'||typeof window.renderTrainingUI!=='function'){originalMain();decorateMain();return}
- window.renderTrainingUI({state:s,actions:ACT,places:PLACES,period:period(s.turn),age:age(s.turn),planEstimate,debugOpen,notice:s.notice?GROWTH_NOTICES[s.notice.age]:null,turning:s.turning||null,turningSpeech:turningItem(s.turning)?.speech||'',turningNotice:turningNotice(),onTurningAdvance:advanceTurning,onTurningClose:finishTurning,onNoticeClose:closeGrowthNotice,potion:currentPotion(),onPotionAdvance:advancePotion,onPotionBuy:buyPotion,onPotionDecline:declinePotion,onPotionClose:closePotion,
+ const en=isEn();
+ const activeNotice=s.notice?(en?EN().growthNotices[s.notice.age]:GROWTH_NOTICES[s.notice.age]):null;
+ const activeTurnItem=localizedTurningItem(s.turning);
+ window.renderTrainingUI({state:s,actions:ACT,places:PLACES,period:periodLabel(s.turn),age:age(s.turn),planEstimate,debugOpen,notice:activeNotice,turning:s.turning||null,turningSpeech:activeTurnItem?.speech||'',turningNotice:turningNotice(),onTurningAdvance:advanceTurning,onTurningClose:finishTurning,onNoticeClose:closeGrowthNotice,potion:currentPotion(),onPotionAdvance:advancePotion,onPotionBuy:buyPotion,onPotionDecline:declinePotion,onPotionClose:closePotion,
   onPlanChange:(i,k)=>{if(s.phase!=='main'||s.turning||!ACT[k])return;s.plan[i]=k;save();main()},
   onSave:()=>$('#saveBtn').click(),onHome:()=>$('#homeBtn').click(),onStart:startTurn,
   onDebug:()=>{debugOpen=!debugOpen;main()},renderDebug});
@@ -343,7 +462,23 @@ function prepareTurning(ageValue){const items=TURNING_EVENTS[ageValue];if(!items
  const targets=item.kind==='goldDown'?['所持金']:item.kind==='exhaustion'?['疲労','ストレス']:(()=>{const top=Math.max(...STAT.map(k=>s.stats[k])),bottom=Math.min(...STAT.map(k=>s.stats[k]));const highest=turningTie(STAT.filter(k=>s.stats[k]===top),1,ageValue);if(item.kind==='lowUp')return [turningTie(STAT.filter(k=>s.stats[k]===bottom),2,ageValue)];if(item.kind==='shift'){const others=STAT.filter(k=>k!==highest),minimum=Math.min(...others.map(k=>s.stats[k]));return [highest,turningTie(others.filter(k=>s.stats[k]===minimum),3,ageValue)]}return [highest]})();
  s.turning={age:ageValue,index,targets,amounts:[...item.amounts],stage:'speech',applied:[]};s.notice=null;save();
 }
-function turningNotice(){const t=s.turning;if(!t||t.stage!=='notice')return null;const item=turningItem(t);if(!item)return null;const legacy=item!==TURNING_EVENTS[t.age][t.index];return {title:legacy?GROWTH_NOTICES[t.age].title:item.name,lines:[legacy?item.name+'：'+item.intro:item.intro,...t.applied.map(([stat,n])=>`${stat} ${n>=0?'＋':'−'}${Math.abs(n)}${stat==='所持金'?'G':''}`),...(item.closing?[item.closing]:[])]}}
+function localizedTurningItem(t){
+ const item=turningItem(t);if(!item)return null;
+ if(!isEn())return item;
+ const legacy=item!==TURNING_EVENTS[t.age]?.[t.index];
+ const enList=legacy?(t.age===14?EN().previousTurning14:EN().previousTurning16):EN().turningEvents[t.age];
+ return enList?.[t.index]?{...item,...enList[t.index]}:item;
+}
+function turningNotice(){
+ const t=s.turning;if(!t||t.stage!=='notice')return null;
+ const rawItem=turningItem(t);if(!rawItem)return null;
+ const legacy=rawItem!==TURNING_EVENTS[t.age][t.index];
+ const en=isEn(),item=localizedTurningItem(t);
+ const title=legacy?(en?EN().growthNotices[t.age].title:GROWTH_NOTICES[t.age].title):item.name;
+ const introLine=legacy?(en?`${item.name}: ${item.intro}`:`${item.name}：${item.intro}`):item.intro;
+ const statLines=t.applied.map(([stat,n])=>en?`${statLabel(stat)} ${n>=0?'+':'−'}${Math.abs(n)}${stat==='所持金'?'G':''}`:`${stat} ${n>=0?'＋':'−'}${Math.abs(n)}${stat==='所持金'?'G':''}`);
+ return {title,lines:[introLine,...statLines,...(item.closing?[item.closing]:[])]};
+}
 function advanceTurning(){const t=s?.turning;if(s?.phase!=='main'||!t||t.stage!=='speech')return;const changes=[];for(let i=0;i<t.targets.length;i++){const stat=t.targets[i],before=STAT.includes(stat)?s.stats[stat]:stat==='所持金'?s.gold:stat==='疲労'?s.fatigue:s.stress;if(STAT.includes(stat)){s.stats[stat]=clamp(before+t.amounts[i]);if(s.stats[stat]===100)s.growthCarry[stat]=0}else change({[stat]:t.amounts[i]});const after=STAT.includes(stat)?s.stats[stat]:stat==='所持金'?s.gold:stat==='疲労'?s.fatigue:s.stress;changes.push([stat,after-before])}t.applied=changes;t.stage='notice';save();render()}
 function finishTurning(){if(s?.phase!=='main'||s.turning?.stage!=='notice')return;s.growthNoticesSeen??={};s.growthNoticesSeen[s.turning.age]=true;s.turning=null;s.notice=null;save();render()}
 const loadBeforeBirthday=load;
@@ -361,9 +496,11 @@ function openBirthdayIfDue(){const a=age(s.turn);if(s.turn%6||!BIRTHDAY_STORIES[
 function closeBirthday(){clearTimeout(timer);birthdayFast=false;const a=s.birthday.age;s.birthdaysSeen[a]=true;s.birthday=null;s.phase='main';if(GROWTH_NOTICES[a]&&!s.growthNoticesSeen?.[a])prepareTurning(a);save();render()}
 function closeGrowthNotice(){if(s?.phase!=='main'||!s.notice)return;s.growthNoticesSeen??={};s.growthNoticesSeen[s.notice.age]=true;s.notice=null;save();render()}
 let birthdayFast=false;
-function birthdayView(){const b=s.birthday,story=BIRTHDAY_STORIES[b.age];if(!story){s.phase='main';save();render();return}
- const speaker=b.page>=1&&b.page<=3;const text=story.lines[b.page];
- $('#app').innerHTML=`<section class="novel-screen event-screen birthday-screen" aria-label="${b.age}歳の誕生日イベント"><div class="novel-stage event-stage birthday-stage birthday-age-${b.age}"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/birthday_'+b.age+'.webp','event-art birthday-art','assets/bg_home_room.webp')}<div class="novel-location event-location">${b.age}歳・${story.title}</div><div class="novel-controls"><button id="birthdayFast" class="novel-control" aria-pressed="${birthdayFast}">▶▶ ${birthdayFast?'通常速度':'早送り'}</button><button id="birthdaySkip" class="novel-control">⏭ スキップ</button></div><div class="novel-dialogue event-dialogue birthday-dialogue">${speaker?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}<p>${escapeHtml(text)}</p><button id="birthdayNext" class="event-advance">${b.page===4?'育成へ戻る':'次へ ▾'}</button></div></div></section>`;
+function birthdayView(){
+ const b=s.birthday,en=isEn(),ui=en?EN().ui:null,story=en?EN().birthdays[b.age]:BIRTHDAY_STORIES[b.age];
+ if(!story){s.phase='main';save();render();return}
+ const speaker=b.page>=1&&b.page<=3,text=story.lines[b.page];
+ $('#app').innerHTML=`<section class="novel-screen event-screen birthday-screen" aria-label="${escapeHtml(en?ui.birthdayAria(b.age):`${b.age}歳の誕生日イベント`)}"><div class="novel-stage event-stage birthday-stage birthday-age-${b.age}"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/birthday_'+b.age+'.webp','event-art birthday-art','assets/bg_home_room.webp')}<div class="novel-location event-location">${escapeHtml(en?`${ui.ageYears(b.age)} · ${story.title}`:`${b.age}歳・${story.title}`)}</div><div class="novel-controls"><button id="birthdayFast" class="novel-control" aria-pressed="${birthdayFast}">▶▶ ${birthdayFast?(en?ui.novelNormal:'通常速度'):(en?ui.novelFast:'早送り')}</button><button id="birthdaySkip" class="novel-control">⏭ ${en?ui.novelSkip:'スキップ'}</button></div><div class="novel-dialogue event-dialogue birthday-dialogue">${speaker?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}<p>${escapeHtml(text)}</p><button id="birthdayNext" class="event-advance">${b.page===4?(en?ui.backToTraining:'育成へ戻る'):(en?ui.next:'次へ ▾')}</button></div></div></section>`;
  const advance=()=>{if(s?.phase!=='birthday'||s.birthday!==b)return;clearTimeout(timer);if(b.page===4){closeBirthday();return}b.page++;save();birthdayView()};
  $('#birthdayNext').onclick=advance;$('.birthday-stage').onclick=e=>{if(!e.target.closest('button'))advance()};
  $('#birthdayFast').onclick=()=>{birthdayFast=!birthdayFast;clearTimeout(timer);birthdayView()};
@@ -371,14 +508,16 @@ function birthdayView(){const b=s.birthday,story=BIRTHDAY_STORIES[b.age];if(!sto
  if(birthdayFast)timer=setTimeout(advance,1150);
 }
 function reportView(){
- const before=s.run.before,after=snapshot(),changes=delta(before,after),ended=s.turn>=TOTAL;
+ const before=s.run.before,after=snapshot(),changes=delta(before,after),ended=s.turn>=TOTAL,en=isEn(),ui=en?EN().ui:null;
  const reportAge=age(s.turn-1),[m1,m2]=monthRange(s.turn-1);
  const background=REPORT_IMAGES.find(item=>reportAge<=item.max)?.file||REPORT_IMAGES[2].file;
  const categories=changes.filter(([k])=>STAT.includes(k)),resources=changes.filter(([k])=>!STAT.includes(k));
- const row=([k,v])=>`<div class="report-row"><span>${escapeHtml(k)}</span><strong class="${v>=0?'positive':'negative'}">${v>0?'+':''}${v}${k==='所持金'?'G':''}</strong></div>`;
- const current=`所持金 ${s.gold}G　疲労 ${s.fatigue}　ストレス ${s.stress}　信頼度 ${s.trust}`;
+ const row=([k,v])=>`<div class="report-row"><span>${escapeHtml(statLabel(k))}</span><strong class="${v>=0?'positive':'negative'}">${v>0?'+':''}${v}${k==='所持金'?'G':''}</strong></div>`;
+ const current=en?`Gold ${s.gold}G · Fatigue ${s.fatigue} · Stress ${s.stress} · Trust ${s.trust}`:`所持金 ${s.gold}G　疲労 ${s.fatigue}　ストレス ${s.stress}　信頼度 ${s.trust}`;
  const trustReasons=s.run.logs.filter(log=>log.startsWith('信頼度：'));
- $('#app').innerHTML=`<section class="report-screen" aria-label="2か月間の報告画面"><div class="report-stage"><div class="report-ambience"></div>${imageOrFallback('assets/'+background,'report-art')}<div class="report-name">${escapeHtml(s.name)}</div><div class="report-panel"><span class="report-kicker">TWO MONTHS' REPORT · ${s.turn} / 36</span><h2>${escapeHtml(season(s.turn-1))}のふりかえり</h2><p class="report-period">${reportAge}歳 ・ ${m1}〜${m2}月</p><div class="report-section"><h3>能力の変化</h3><div class="report-row-grid">${categories.length?categories.map(row).join(''):'<p class="report-empty">能力の変化はありませんでした。</p>'}</div></div><div class="report-section"><h3>暮らしの変化</h3><div class="report-row-grid">${resources.length?resources.map(row).join(''):'<p class="report-empty">生活状態の変化はありませんでした。</p>'}</div>${trustReasons.map(log=>`<p class="report-trust-note">${escapeHtml(log.slice(4))}</p>`).join('')}</div><details class="report-details"><summary>現在値と育成記録を見る</summary><p>${escapeHtml(current)}</p><p>${STAT.map(k=>`${k} ${s.stats[k]}`).join(' ／ ')}</p><ol>${s.run.logs.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ol></details></div><div class="report-comment"><div class="report-comment-name">${escapeHtml(s.name)}</div><p>${escapeHtml(s.quote)}</p></div><button class="report-next" id="nextTurn">${ended?'18歳の未来を見る':'次の2か月へ →'}</button></div></section>`;
+ const periodText=en?ui.reportPeriod(reportAge,EN().months[m1-1],EN().months[m2-1]):`${reportAge}歳 ・ ${m1}〜${m2}月`;
+ const headingText=en?ui.reportTitle(seasonLabel(s.turn-1)):`${season(s.turn-1)}のふりかえり`;
+ $('#app').innerHTML=`<section class="report-screen" aria-label="${escapeHtml(en?ui.reportAria:'2か月間の報告画面')}"><div class="report-stage"><div class="report-ambience"></div>${imageOrFallback('assets/'+background,'report-art')}<div class="report-name">${escapeHtml(s.name)}</div><div class="report-panel"><span class="report-kicker">TWO MONTHS' REPORT · ${s.turn} / 36</span><h2>${escapeHtml(headingText)}</h2><p class="report-period">${escapeHtml(periodText)}</p><div class="report-section"><h3>${escapeHtml(en?ui.reportStatsHeading:'能力の変化')}</h3><div class="report-row-grid">${categories.length?categories.map(row).join(''):`<p class="report-empty">${escapeHtml(en?ui.reportNoStats:'能力の変化はありませんでした。')}</p>`}</div></div><div class="report-section"><h3>${escapeHtml(en?ui.reportLifeHeading:'暮らしの変化')}</h3><div class="report-row-grid">${resources.length?resources.map(row).join(''):`<p class="report-empty">${escapeHtml(en?ui.reportNoLife:'生活状態の変化はありませんでした。')}</p>`}</div>${trustReasons.map(log=>`<p class="report-trust-note">${escapeHtml(en?logDisplay(log).replace(/^Trust:\s*/,''):log.slice(4))}</p>`).join('')}</div><details class="report-details"><summary>${escapeHtml(en?ui.reportDetailsSummary:'現在値と育成記録を見る')}</summary><p>${escapeHtml(current)}</p><p>${STAT.map(k=>`${statLabel(k)} ${s.stats[k]}`).join(en?' · ':' ／ ')}</p><ol>${s.run.logs.map(x=>`<li>${escapeHtml(logDisplay(x))}</li>`).join('')}</ol></details></div><div class="report-comment"><div class="report-comment-name">${escapeHtml(s.name)}</div><p>${escapeHtml(quoteDisplay(s.quote))}</p></div><button class="report-next" id="nextTurn">${escapeHtml(ended?(en?ui.reportToFuture:'18歳の未来を見る'):(en?ui.reportNext:'次の2か月へ →'))}</button></div></section>`;
  $('#nextTurn').onclick=()=>{if(ended)finish(false);else{if(!openBirthdayIfDue()){s.phase='main';s.run=null;save()}render()}};
 }
 const originalRender=render;
@@ -447,9 +586,13 @@ const openingPages=()=>s.opening?.version===3?OPENING_PAGES:s.opening?.version==
 const loadBeforeOpening=load;
 load=function(){const x=loadBeforeOpening();if(!x)return null;let raw={};try{raw=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
  if(raw.phase==='opening'&&raw.opening&&x.turn===0){const version=raw.opening.version===3?3:raw.opening.version===2?2:1,pages=version===3?OPENING_PAGES:version===2?OPENING_V2_PAGES:OPENING_LEGACY_PAGES;x.phase='opening';x.opening={version,page:Math.max(0,Math.min(pages.length-1,Math.floor(Number(raw.opening.page)||0)))}}return x};
-function openingView(){const pages=openingPages(),pageIndex=s.opening.page,page=pages[pageIndex];if(!page){s.phase='main';s.opening=null;save();render();return}
+function openingView(){
+ const pages=openingPages(),pageIndex=s.opening.page,page=pages[pageIndex];if(!page){s.phase='main';s.opening=null;save();render();return}
+ const en=isEn(),ui=en?EN().ui:null,ver=s.opening?.version===3?3:s.opening?.version===2?2:1;
+ const enList=en?(ver===3?EN().openingV3:ver===2?EN().openingV2:EN().openingV1):null;
+ const text=en&&enList?.[pageIndex]?enList[pageIndex].text:page.text;
  const isLast=pageIndex===pages.length-1,isChoice=page.speaker==='choice';
- $('#app').innerHTML=`<section class="novel-screen event-screen opening-screen" aria-label="オープニング"><div class="novel-stage event-stage opening-stage"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/'+page.image,'event-art opening-art','assets/bg_home_room.webp')}<div class="novel-controls"><button type="button" id="openingSkip" class="novel-control" aria-label="オープニングをスキップ">⏭ スキップ</button></div><div class="novel-dialogue event-dialogue opening-dialogue">${page.speaker==='girl'?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}${isChoice?'':`<p>${escapeHtml(page.text)}</p>`}${isChoice?'':`<button type="button" id="openingNext" class="event-advance">${isLast?'育成を始める':'次へ ▾'}</button>`}</div>${isChoice?'<div class="event-choices" aria-label="選択肢"><button type="button" id="openingPromise">もちろん</button></div>':''}</div></section>`;
+ $('#app').innerHTML=`<section class="novel-screen event-screen opening-screen" aria-label="${escapeHtml(en?ui.openingAria:'オープニング')}"><div class="novel-stage event-stage opening-stage"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/'+page.image,'event-art opening-art','assets/bg_home_room.webp')}<div class="novel-controls"><button type="button" id="openingSkip" class="novel-control" aria-label="${escapeHtml(en?ui.openingSkipAria:'オープニングをスキップ')}">⏭ ${en?ui.novelSkip:'スキップ'}</button></div><div class="novel-dialogue event-dialogue opening-dialogue">${page.speaker==='girl'?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}${isChoice?'':`<p>${escapeHtml(text)}</p>`}${isChoice?'':`<button type="button" id="openingNext" class="event-advance">${isLast?(en?ui.openingBegin:'育成を始める'):(en?ui.next:'次へ ▾')}</button>`}</div>${isChoice?`<div class="event-choices" aria-label="${escapeHtml(en?ui.choicesAria:'選択肢')}"><button type="button" id="openingPromise">${escapeHtml(en?ui.openingPromise:'もちろん')}</button></div>`:''}</div></section>`;
  const advance=()=>{if(s?.phase!=='opening'||s.opening.page!==pageIndex)return;if(isLast){s.phase='main';s.opening=null}else s.opening.page++;save();render()};
  if(isChoice){$('#openingPromise').onclick=advance}else{$('#openingNext').onclick=advance;$('.opening-stage').onclick=event=>{if(!event.target.closest('button'))advance()}};
  $('#openingSkip').onclick=()=>{if(s?.phase!=='opening')return;s.phase='main';s.opening=null;save();render()};
@@ -484,10 +627,13 @@ load=function(){const x=loadBeforeTrust100();if(!x)return null;let raw={};try{ra
   x.trust100={status:'pending',age:age(x.phase==='result'?Math.max(0,x.turn-1):x.turn),page:0};
  }
  return x};
-function trust100View(){const t=s.trust100,page=TRUST_100_LINES[t.page],last=t.page===TRUST_100_LINES.length-1;
+function trust100View(){
+ const t=s.trust100,en=isEn(),ui=en?EN().ui:null,lines=en?EN().trust100.lines:TRUST_100_LINES;
+ const page=lines[t.page],last=t.page===lines.length-1;
  const group=t.age<=13?'12_13':t.age<=15?'14_15':'16_17';
- $('#app').innerHTML=`<section class="novel-screen event-screen trust-100-screen" aria-label="信頼度100の特別イベント"><div class="novel-stage event-stage trust-100-stage"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/event_trust_100_'+group+'.webp','event-art','assets/bg_home_room.webp')}<div class="novel-location event-location">あなたに伝えたいこと</div><div class="novel-dialogue event-dialogue">${page[0]==='girl'?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}<p>${escapeHtml(page[0]==='girl'?'「'+page[1]+'」':page[1])}</p><button type="button" id="trust100Next" class="event-advance">${last?'育成へ戻る':'次へ ▾'}</button></div></div></section>`;
- const advance=()=>{if(s?.phase!=='trust100'||s.trust100!==t||s.trust100.page!==TRUST_100_LINES.indexOf(page))return;if(last){t.status='seen';s.phase='main'}else t.page++;save();render()};
+ const lineText=page[0]==='girl'?(en?`“${page[1]}”`:`「${page[1]}」`):page[1];
+ $('#app').innerHTML=`<section class="novel-screen event-screen trust-100-screen" aria-label="${escapeHtml(en?ui.trust100Aria:'信頼度100の特別イベント')}"><div class="novel-stage event-stage trust-100-stage"><div class="novel-backdrop event-backdrop"></div>${imageOrFallback('assets/event_trust_100_'+group+'.webp','event-art','assets/bg_home_room.webp')}<div class="novel-location event-location">${escapeHtml(en?EN().trust100.title:'あなたに伝えたいこと')}</div><div class="novel-dialogue event-dialogue">${page[0]==='girl'?`<div class="novel-name">${escapeHtml(s.name)}</div>`:''}<p>${escapeHtml(lineText)}</p><button type="button" id="trust100Next" class="event-advance">${last?(en?ui.backToTraining:'育成へ戻る'):(en?ui.next:'次へ ▾')}</button></div></div></section>`;
+ const advance=()=>{if(s?.phase!=='trust100'||s.trust100!==t)return;if(last){t.status='seen';s.phase='main'}else t.page++;save();render()};
  $('#trust100Next').onclick=advance;$('.trust-100-stage').onclick=event=>{if(!event.target.closest('button'))advance()};
 }
 const loadBeforeTurning=load;
@@ -509,5 +655,8 @@ render=function(){
  if(s?.phase==='trust100'){topButtons();trust100View();return}
  if(s?.phase==='opening'){topButtons();openingView();return}if(s?.phase==='result'){topButtons();reportView();return}if(s?.phase==='birthday'){topButtons();birthdayView();return}originalRender()}
 if(window.ELSEN_ENDING_STORY?.prologue)window.ELSEN_ENDING_STORY.prologue.image='birthday_18.webp';
+if(window.ELSEN_EN?.registerQuoteCatalog)window.ELSEN_EN.registerQuoteCatalog({DAILY_LINES,DAILY_HIGH_LINES,EARLY_TRUST_LINES,LOW_TRUST_LINES,EVENT_STORY:window.ELSEN_EVENT_STORY});
+if(window.ELSEN_I18N?.onChange)window.ELSEN_I18N.onChange(()=>{syncStaticChrome();render()});
+syncStaticChrome();
 s=null;render();
 })();

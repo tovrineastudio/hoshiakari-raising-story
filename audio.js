@@ -29,21 +29,23 @@ function play(name){
  }catch{/* Audio API 非対応時もゲーム操作を止めない */}
 }
 window.ELSEN_SE={play};
-const ui=document.createElement('div');ui.id='se-controls';ui.setAttribute('aria-label','効果音設定');
+const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.());
+const ui=document.createElement('div');ui.id='se-controls';
 const toggle=document.createElement('button');toggle.type='button';toggle.id='se-toggle';
-const slider=document.createElement('input');slider.type='range';slider.id='se-volume';slider.min='0';slider.max='100';slider.step='5';slider.value=settings.volume;slider.setAttribute('aria-label','効果音の音量');
+const slider=document.createElement('input');slider.type='range';slider.id='se-volume';slider.min='0';slider.max='100';slider.step='5';slider.value=settings.volume;
 ui.append(toggle,slider);
-function sync(){toggle.textContent=settings.enabled?'♪ SE':'♪ 消音';toggle.setAttribute('aria-pressed',String(settings.enabled));slider.disabled=!settings.enabled;slider.value=settings.volume}
+function sync(){const en=isEn();ui.setAttribute('aria-label',en?'Sound effects settings':'効果音設定');slider.setAttribute('aria-label',en?'Sound effects volume':'効果音の音量');toggle.textContent=settings.enabled?'♪ SE':(en?'♪ MUTE':'♪ 消音');toggle.setAttribute('aria-pressed',String(settings.enabled));slider.disabled=!settings.enabled;slider.value=settings.volume}
 toggle.addEventListener('click',()=>{settings.enabled=!settings.enabled;persist();sync();if(settings.enabled)play('tap')});
 slider.addEventListener('input',()=>{settings.volume=Number(slider.value);persist()});
 slider.addEventListener('change',()=>play('tap'));
 function mount(){const parent=document.body.classList.contains('title-mode')?document.querySelector('.title-stage'):document.querySelector('.top-actions');if(parent&&ui.parentElement!==parent)parent.append(ui)}
 const obs=new MutationObserver(()=>{mount();const app=document.querySelector('#app');if(!app)return;
  let scene='';
- if(app.querySelector('.phase-heading')?.textContent?.includes('育成結果'))scene='result:'+app.querySelector('.phase-heading').textContent;
+ if(app.querySelector('.report-stage'))scene='result:'+app.querySelector('.report-kicker')?.textContent;
+ else if(app.querySelector('.phase-heading'))scene='result:'+app.querySelector('.phase-heading').textContent;
  else if(app.querySelector('.birthday-stage'))scene='birthday';
  else if(app.querySelector('#turning-close'))scene='turning:'+app.querySelector('.training-warnings')?.textContent.slice(0,80);
- if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday:'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目/.test(scene)?'warning':'hope')}
+ if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目|Growing Milestone/.test(scene)?'warning':'hope')}
 });
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled||ui.contains(button))return;
  const id=button.id;
@@ -54,5 +56,6 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  else play('tap');
 },true);
 document.addEventListener('visibilitychange',()=>{try{if(!context)return;if(document.hidden&&context.state==='running')context.suspend().catch(()=>{});else if(!document.hidden&&context.state==='suspended')context.resume().catch(()=>{})}catch{}});
+if(window.ELSEN_I18N?.onChange)window.ELSEN_I18N.onChange(sync);
 document.addEventListener('DOMContentLoaded',()=>{sync();mount();obs.observe(document.body,{subtree:true,childList:true})});
 })();
