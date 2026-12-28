@@ -29,12 +29,11 @@ function play(name){
  }catch{/* Audio API 非対応時もゲーム操作を止めない */}
 }
 window.ELSEN_SE={play};
-const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.());
 const ui=document.createElement('div');ui.id='se-controls';
 const toggle=document.createElement('button');toggle.type='button';toggle.id='se-toggle';
 const slider=document.createElement('input');slider.type='range';slider.id='se-volume';slider.min='0';slider.max='100';slider.step='5';slider.value=settings.volume;
 ui.append(toggle,slider);
-function sync(){const en=isEn();ui.setAttribute('aria-label',en?'Sound effects settings':'効果音設定');slider.setAttribute('aria-label',en?'Sound effects volume':'効果音の音量');toggle.textContent=settings.enabled?'♪ SE':(en?'♪ MUTE':'♪ 消音');toggle.setAttribute('aria-pressed',String(settings.enabled));slider.disabled=!settings.enabled;slider.value=settings.volume}
+function sync(){const loc=window.ELSEN_I18N?.getData?.()?.ui;ui.setAttribute('aria-label',loc?.seAria||'効果音設定');slider.setAttribute('aria-label',loc?.seVolAria||'効果音の音量');toggle.textContent=settings.enabled?(loc?.seOn||'♪ SE'):(loc?.seMute||'♪ 消音');toggle.setAttribute('aria-pressed',String(settings.enabled));slider.disabled=!settings.enabled;slider.value=settings.volume}
 toggle.addEventListener('click',()=>{settings.enabled=!settings.enabled;persist();sync();if(settings.enabled)play('tap')});
 slider.addEventListener('input',()=>{settings.volume=Number(slider.value);persist()});
 slider.addEventListener('change',()=>play('tap'));
@@ -45,7 +44,7 @@ const obs=new MutationObserver(()=>{mount();const app=document.querySelector('#a
  else if(app.querySelector('.phase-heading'))scene='result:'+app.querySelector('.phase-heading').textContent;
  else if(app.querySelector('.birthday-stage'))scene='birthday';
  else if(app.querySelector('#turning-close'))scene='turning:'+app.querySelector('.training-warnings')?.textContent.slice(0,80);
- if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目|Growing Milestone/.test(scene)?'warning':'hope')}
+ if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目|Growing Milestone|Un paso al crecer/.test(scene)?'warning':'hope')}
 });
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled||ui.contains(button))return;
  const id=button.id;

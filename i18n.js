@@ -1,4 +1,4 @@
-/* Shared bilingual language manager (JA / EN) for Elsen Kingdom: Tale of Starlight.
+/* Shared trilingual language manager (JA / EN / ES) for Elsen Kingdom: Tale of Starlight.
  * - Persists preference separately from gameplay save data (localStorage key: 'elsen-lang-v1')
  * - Syncs seamlessly between index.html outer shell and desktop-game.html iframe via postMessage
  * - Keeps all gameplay logic, internal save keys (lumiere_raising_v1), and PWA behavior intact
@@ -11,13 +11,15 @@
   'use strict';
 
   const LANG_KEY = 'elsen-lang-v1';
-  const SUPPORTED = new Set(['ja', 'en']);
+  const LANG_ORDER = ['ja', 'en', 'es'];
+  const SUPPORTED = new Set(LANG_ORDER);
   const listeners = new Set();
 
   function normalizeLang(value) {
     if (typeof value !== 'string') return 'ja';
     const lower = value.trim().toLowerCase();
     if (lower === 'en' || lower.startsWith('en-')) return 'en';
+    if (lower === 'es' || lower.startsWith('es-')) return 'es';
     return 'ja';
   }
 
@@ -25,8 +27,11 @@
     try {
       const params = new URLSearchParams(win.location?.search || '');
       const q = params.get('lang');
-      if (q && SUPPORTED.has(q.toLowerCase())) {
-        return q.toLowerCase();
+      if (q) {
+        const norm = normalizeLang(q);
+        if (SUPPORTED.has(norm) && (q.toLowerCase().startsWith('ja') || q.toLowerCase().startsWith('en') || q.toLowerCase().startsWith('es'))) {
+          return norm;
+        }
       }
     } catch {
       // Ignore URL parsing errors
@@ -126,7 +131,7 @@
       backupErrMissingFields: '育成セーブデータの必須項目が不足しています。',
       backupErrQuota: 'ブラウザの保存容量不足または制限により書き込めませんでした。',
       langLabel: '言語切替',
-      langSwitchAria: '英語表示に切り替え',
+      langSwitchAria: '言語を切り替え（日本語・英語・スペイン語）',
     },
     en: {
       docTitle: 'Elsen Kingdom: Tale of Starlight',
@@ -211,7 +216,92 @@
       backupErrMissingFields: 'Required save fields are missing.',
       backupErrQuota: 'Could not write save data due to browser storage limits.',
       langLabel: 'Language',
-      langSwitchAria: 'Switch language to Japanese',
+      langSwitchAria: 'Switch language (Japanese, English, Spanish)',
+    },
+    es: {
+      docTitle: 'Reino de Elsen: Cuento de Luz Estelar',
+      appName: 'Cuento de Luz Estelar',
+      subtitle: 'Reino de Elsen',
+      viewportLabel: 'Reino de Elsen: Cuento de Luz Estelar',
+      fsEnter: 'PANTALLA COMPLETA',
+      fsExit: 'SALIR',
+      fsEnterAria: 'Activar pantalla completa',
+      fsExitAria: 'Salir de pantalla completa',
+      fsPromptDefault: 'Se recomienda pantalla completa',
+      fsPromptIOS: 'Añadir a inicio para pantalla completa',
+      fsPromptAria: 'Recomendación de pantalla completa',
+      closeGuide: 'Cerrar aviso',
+      close: 'Cerrar',
+      rotateGuideAria: 'Aviso de vista horizontal',
+      rotatePwaTitle: 'Gira tu dispositivo',
+      rotatePwaDesc: 'En la app instalada se recomienda jugar en horizontal y pantalla completa.',
+      rotateBrowserTitle: 'Mejor en vista horizontal',
+      rotateBrowserDesc: 'Gira el dispositivo para ver el juego más grande y cómodo.',
+      fsToastPwa: 'Jugando en modo app a pantalla completa desde la pantalla de inicio.',
+      fsToastIos: 'En iPhone, abre Compartir, elige «Añadir a pantalla de inicio» y ábrelo desde allí para jugar a pantalla completa.',
+      fsToastIosShort: 'En iPhone, elige «Añadir a pantalla de inicio» en Compartir para pantalla completa.',
+      fsToastUnsupported: 'Este navegador no admite pantalla completa. Puedes seguir jugando normalmente.',
+      fsToastFailed: 'No se pudo activar la pantalla completa. Puedes continuar en vista normal.',
+      fsToastEnvFailed: 'La pantalla completa no está disponible aquí. Puedes seguir jugando normalmente.',
+      pwaBarAria: 'Gestión de app y partida',
+      backupBtn: 'Respaldar',
+      backupBtnAria: 'Respaldar o transferir partida guardada',
+      installBtn: 'Instalar app',
+      installBtnAria: 'Instalar como aplicación',
+      updateBanner: 'Hay una nueva versión disponible (tu partida se conserva)',
+      updateApply: 'Actualizar',
+      updateApplying: 'Actualizando…',
+      updateLater: 'Luego',
+      offlineBadge: 'Modo sin conexión',
+      installedToast: 'Instalada como aplicación. Puedes abrirla desde la pantalla de inicio.',
+      modalGuideDefault: 'Guía',
+      installModalTitleIOS: 'Añadir a inicio (iPhone / iPad)',
+      installModalTitleOther: 'Cómo instalar como aplicación',
+      installLeadIOS: 'Añade este juego desde el menú Compartir de Safari para jugar en horizontal sin barra del navegador.',
+      installLeadAndroid: 'Instala desde el menú de Chrome para abrirlo desde tu pantalla de inicio, o sigue jugando en el navegador.',
+      installLeadPC: 'Instala desde el icono de la barra de direcciones o el menú de Chrome o Edge. También puedes seguir jugando aquí.',
+      installStepsIOS: [
+        'Comprueba que esta página esté abierta en Safari (si la abriste en otra app, elige «Abrir en Safari»).',
+        'Pulsa el botón «Compartir» (cuadro con flecha hacia arriba) abajo (o arriba en iPad).',
+        'Elige «Añadir a pantalla de inicio» y pulsa «Añadir» arriba a la derecha.',
+        'Abre «Cuento de Luz Estelar» desde el icono de tu pantalla de inicio.',
+      ],
+      installStepsAndroid: [
+        'Abre esta página en Chrome.',
+        'Pulsa el menú (⋮) en la esquina superior derecha.',
+        'Elige «Instalar aplicación» o «Añadir a pantalla de inicio».',
+      ],
+      installStepsPC: [
+        'Abre esta página en Chrome o Microsoft Edge.',
+        'Haz clic en el icono de instalación en la barra de direcciones o elige «Instalar aplicación» en el menú.',
+        'En otros navegadores (como Firefox), guarda esta página en marcadores para volver fácilmente.',
+      ],
+      installNoteIOS: 'Nota: En iOS, Safari y la app de inicio guardan partidas por separado. Usa «Respaldar» en la pantalla de título para trasladar tu progreso.',
+      backupTitle: 'Respaldo y traslado de partida',
+      backupLead: 'Exporta o restaura tu progreso y ajustes de sonido como JSON. Las actualizaciones conservan tu partida, y esto resulta útil al cambiar de dispositivo o pasar de Safari a la app.',
+      backupExportHeading: '1. Exportar partida actual',
+      backupCopyBtn: 'Copiar código',
+      backupDownloadBtn: 'Guardar archivo (.json)',
+      backupEmptyNote: 'Aún no hay ninguna partida guardada en este navegador.',
+      backupImportHeading: '2. Restaurar partida',
+      backupPlaceholder: 'Pega aquí tu código de respaldo (JSON) o selecciona un archivo abajo',
+      backupRestoreBtn: 'Restaurar código',
+      backupFileBtn: 'Restaurar archivo',
+      backupCopied: 'Código de respaldo copiado al portapapeles.',
+      backupCopiedFallback: 'El código aparece abajo. Selecciónalo completo y cópialo.',
+      backupDownloaded: 'Archivo de respaldo descargado.',
+      backupRestored: 'Partida restaurada. Actualizando pantalla de título…',
+      backupPastePrompt: 'Pega primero un código de respaldo.',
+      backupReadFailed: 'No se pudo leer el archivo seleccionado.',
+      backupErrNoStorage: 'No es posible acceder al almacenamiento en este entorno.',
+      backupErrJson: 'Formato de respaldo no válido (error de JSON).',
+      backupErrEmpty: 'El respaldo está vacío o es inválido.',
+      backupErrWrongApp: 'Este respaldo no pertenece a Cuento de Luz Estelar.',
+      backupErrNoData: 'No se encontraron datos restaurables.',
+      backupErrMissingFields: 'Faltan campos obligatorios en los datos guardados.',
+      backupErrQuota: 'No se pudo guardar por límites de almacenamiento del navegador.',
+      langLabel: 'Idioma',
+      langSwitchAria: 'Cambiar idioma (japonés, inglés, español)',
     },
   };
 
@@ -273,7 +363,8 @@
   }
 
   function toggleLang() {
-    return setLang(currentLang === 'en' ? 'ja' : 'en');
+    const idx = LANG_ORDER.indexOf(currentLang);
+    return setLang(LANG_ORDER[(idx + 1) % LANG_ORDER.length]);
   }
 
   function getLang() {
@@ -282,6 +373,20 @@
 
   function isEn() {
     return currentLang === 'en';
+  }
+
+  function isEs() {
+    return currentLang === 'es';
+  }
+
+  function isTranslated() {
+    return currentLang !== 'ja';
+  }
+
+  function getData(lang = currentLang) {
+    if (lang === 'en') return win.ELSEN_EN || null;
+    if (lang === 'es') return win.ELSEN_ES || null;
+    return null;
   }
 
   function shell(key) {
@@ -320,8 +425,12 @@
 
   return {
     LANG_KEY,
+    LANG_ORDER,
     getLang,
     isEn,
+    isEs,
+    isTranslated,
+    getData,
     setLang,
     toggleLang,
     shell,
@@ -330,3 +439,4 @@
     broadcastLang,
   };
 });
+

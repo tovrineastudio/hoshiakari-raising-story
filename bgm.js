@@ -33,12 +33,11 @@ function resumeFromBackground(){if(pausedByBg&&preferences.enabled&&unlocked&&!d
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForBackground();else resumeFromBackground()});
 window.addEventListener('pagehide',pauseForBackground);
 window.addEventListener('pageshow',resumeFromBackground);
-const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.());
 const controls=document.createElement('div');controls.id='bgm-controls';
 const toggle=document.createElement('button');toggle.type='button';toggle.id='bgm-toggle';
 const slider=document.createElement('input');slider.type='range';slider.id='bgm-volume';slider.min='0';slider.max='100';slider.step='5';
 controls.append(toggle,slider);
-function updateControls(){const en=isEn();controls.setAttribute('aria-label',en?'Music settings':'BGM設定');slider.setAttribute('aria-label',en?'Music volume':'BGMの音量');toggle.textContent=preferences.enabled?'♫ BGM':'♫ OFF';toggle.setAttribute('aria-pressed',String(preferences.enabled));slider.disabled=!preferences.enabled;slider.value=preferences.volume}
+function updateControls(){const loc=window.ELSEN_I18N?.getData?.()?.ui;controls.setAttribute('aria-label',loc?.bgmAria||'BGM設定');slider.setAttribute('aria-label',loc?.bgmVolAria||'BGMの音量');toggle.textContent=preferences.enabled?'♫ BGM':'♫ OFF';toggle.setAttribute('aria-pressed',String(preferences.enabled));slider.disabled=!preferences.enabled;slider.value=preferences.volume}
 toggle.addEventListener('click',()=>{unlocked=true;pausedByBg=false;preferences.enabled=!preferences.enabled;persist();updateControls();syncTrack();syncSound()});
 slider.addEventListener('input',()=>{preferences.volume=Number(slider.value);persist();audio.volume=targetVolume()});
 function mount(){const stage=document.querySelector('.training-stage')||document.querySelector('.title-stage');const target=stage||document.querySelector('.top-actions');if(target&&controls.parentElement!==target)target.append(controls)}

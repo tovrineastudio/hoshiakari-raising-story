@@ -23,14 +23,15 @@ body.title-mode main{min-height:0;padding:0}
 .name-dialog-buttons button{flex:1 1 170px;min-height:47px;padding:9px 15px;border:1px solid #b89959;border-radius:10px;font-size:16px}
 .name-dialog-buttons .name-confirm{background:#274b35;color:#fff1cf}
 @media(max-height:500px){.name-dialog{padding:14px 20px}.name-dialog h2{margin-bottom:10px;font-size:20px}.name-dialog-buttons button{min-height:39px}.name-dialog input{min-height:40px}.name-error{margin:3px 0}}
-.lang-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.3em;border:1px solid #b99c61;border-radius:8px;background:#122b27d9;color:rgba(255,244,207,.6);font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;transition:background .15s ease,border-color .15s ease}
-.lang-toggle:hover{background:#274936;border-color:#f3d78a}
-.lang-toggle:focus-visible{outline:2px solid #ffe99e;outline-offset:2px}
-.lang-toggle .active{color:#ffe99e;font-weight:800}
-.lang-toggle .lang-sep{opacity:.45}
-.title-lang-toggle{position:absolute;top:2%;left:27.5%;z-index:20;padding:clamp(4px,.44cqw,8px) clamp(7px,.68cqw,12px);font-size:clamp(9px,.76cqw,13px)}
-html[lang="en"] .title-message,html[lang="en"] .title-credit,html[lang="en"] .name-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
-html[lang="en"] .name-dialog input{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-html[lang="en"] .name-dialog h2{font-size:clamp(19px,2.2vw,26px);line-height:1.38}
-html[lang="en"] .name-dialog-buttons button{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-weight:700}
+.lang-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.18em;border:1px solid #b99c61;border-radius:8px;background:#122b27d9;color:rgba(255,244,207,.62);font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+.lang-toggle button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;line-height:1.2;padding:.16em .32em;min-width:0;min-height:0;border-radius:5px;cursor:pointer;box-shadow:none;transition:background .15s ease,color .15s ease}
+.lang-toggle button:hover{color:#fff6d9;background:rgba(255,244,207,.1);filter:none}
+.lang-toggle button:focus-visible{outline:2px solid #ffe99e;outline-offset:1px}
+.lang-toggle button.active{color:#ffe99e;font-weight:800;background:rgba(255,233,158,.15)}
+.lang-toggle .lang-sep{opacity:.42;user-select:none}
+.title-lang-toggle{position:absolute;top:2%;left:27.5%;z-index:20;padding:clamp(3px,.32cqw,6px) clamp(5px,.48cqw,9px);font-size:clamp(9px,.76cqw,13px)}
+:is(html[lang="en"],html[lang="es"]) .title-message,:is(html[lang="en"],html[lang="es"]) .title-credit,:is(html[lang="en"],html[lang="es"]) .name-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+:is(html[lang="en"],html[lang="es"]) .name-dialog input{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+:is(html[lang="en"],html[lang="es"]) .name-dialog h2{font-size:clamp(19px,2.2vw,26px);line-height:1.38}
+:is(html[lang="en"],html[lang="es"]) .name-dialog-buttons button{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-weight:700}
 

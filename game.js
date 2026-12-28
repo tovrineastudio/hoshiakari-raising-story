@@ -94,8 +94,8 @@ load=function(){const x=legacyLoad();if(!x)return null;let raw={};try{raw=JSON.p
  if(!raw.milestones){for(const [id,trigger] of Object.entries(MILESTONE_TURNS))if(x.turn>trigger&&!x.run?.pending)x.milestones[id]=true;if(x.seen.dream)x.milestones.dream_young=true}
  if(x.run){x.run.milestoneDrawn=typeof raw.run?.milestoneDrawn==='boolean'?raw.run.milestoneDrawn:false;x.run.eventPage=Math.max(0,Math.floor(Number(raw.run?.eventPage)||0));x.run.eventMode=['story','choices','outcome'].includes(raw.run?.eventMode)?raw.run.eventMode:'story';x.run.eventChoice=Number.isInteger(raw.run?.eventChoice)?raw.run.eventChoice:null;x.run.eventEffectApplied=raw.run?.eventEffectApplied===true||x.run.eventMode==='outcome';if(x.run.pending==='dream')x.run.pending='dream_young';if(x.run.pending&&MILESTONE_IDS.includes(x.run.pending))x.run.milestoneDrawn=true}
  return x};
-const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.()&&window.ELSEN_EN);
-const EN=()=>window.ELSEN_EN;
+const EN=()=>window.ELSEN_I18N?.getData?.()||null;
+const isEn=()=>Boolean(window.ELSEN_I18N?.isTranslated?.()&&EN());
 const statLabel=k=>isEn()?EN().stats[k]||k:k;
 const seasonLabel=t=>{const ja=season(t);return isEn()?EN().seasons[ja]||ja:ja};
 const periodLabel=t=>{if(!isEn())return period(t);const [a,b]=monthRange(t),m=EN().months;return `${m[a-1]}–${m[b-1]} · ${seasonLabel(t)}`};
@@ -137,13 +137,13 @@ function render(){topButtons();if(!s)return title();if(s.phase==='main')main();e
 // 将来オープニングを挿入するときは、名前確定後の遷移をこの関数で差し替える。
 function beginNewGameWithName(name){s=initial(name);s.phase='opening';s.opening={page:0,version:3};save();render()}
 function title(){
- const available=!!load(),en=isEn(),ui=en?EN().ui:null;
- const artSrc=en?'assets/title_screen_en.webp?v=1':'assets/title_screen.webp?v=63';
+ const available=!!load(),lang=window.ELSEN_I18N?.getLang?.()||'ja',en=isEn(),ui=en?EN().ui:null;
+ const artSrc=lang==='es'?'assets/title_screen_es.webp?v=1':lang==='en'?'assets/title_screen_en.webp?v=1':'assets/title_screen.webp?v=63';
  const defaultName=en?EN().defaultName:'リリア';
  const langAria=window.ELSEN_I18N?window.ELSEN_I18N.shell('langSwitchAria'):'Switch language';
- $('#app').innerHTML=`<section class="title-screen" aria-label="${escapeHtml(en?ui.titleAria:'星灯りの育成物語 タイトル画面')}"><div class="title-stage"><img class="title-art" src="${artSrc}" alt="${escapeHtml(en?ui.titleArtAlt:'星灯りの育成物語。少女と綴る、六年間の物語。')}" draggable="false"><button type="button" class="lang-toggle title-lang-toggle" id="titleLangBtn" aria-label="${escapeHtml(langAria)}" title="${escapeHtml(langAria)}"><span class="${!en?'active':''}">JP</span><span class="lang-sep" aria-hidden="true">/</span><span class="${en?'active':''}">EN</span></button><button type="button" class="title-hit title-hit-new" id="newBtn" aria-label="${escapeHtml(en?ui.newGameAria:'はじめから')}"></button><button type="button" class="title-hit title-hit-continue" id="continueBtn" aria-label="${escapeHtml(en?ui.continueAria:'つづきから')}"></button><p class="title-message" id="titleMessage" role="status" aria-live="polite"></p><p class="title-credit">© 2026 Tovrinea Studio</p></div><dialog id="nameDialog" class="name-dialog" aria-labelledby="nameDialogTitle"><form id="nameForm" novalidate><h2 id="nameDialogTitle">${escapeHtml(en?ui.nameDialogTitle:'この子の名前を決めてください')}</h2><label for="girlName">${escapeHtml(en?ui.nameLabel:'少女の名前')}</label><input id="girlName" name="girlName" type="text" maxlength="20" value="${escapeHtml(defaultName)}" autocomplete="off" required><p class="name-error" id="nameError" role="alert" aria-live="polite"></p><div class="name-dialog-buttons"><button type="button" id="nameBack">${escapeHtml(en?ui.nameBack:'もどる')}</button><button type="submit" class="name-confirm">${escapeHtml(en?ui.nameConfirm:'この名前で始める')}</button></div></form></dialog></section>`;
+ $('#app').innerHTML=`<section class="title-screen" aria-label="${escapeHtml(en?ui.titleAria:'星灯りの育成物語 タイトル画面')}"><div class="title-stage"><img class="title-art" src="${artSrc}" alt="${escapeHtml(en?ui.titleArtAlt:'星灯りの育成物語。少女と綴る、六年間の物語。')}" draggable="false"><div class="lang-toggle title-lang-toggle" id="titleLangBtn" role="group" aria-label="${escapeHtml(langAria)}"><button type="button" data-lang="ja" class="${lang==='ja'?'active':''}" aria-pressed="${lang==='ja'}">JP</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="en" class="${lang==='en'?'active':''}" aria-pressed="${lang==='en'}">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="es" class="${lang==='es'?'active':''}" aria-pressed="${lang==='es'}">ES</button></div><button type="button" class="title-hit title-hit-new" id="newBtn" aria-label="${escapeHtml(en?ui.newGameAria:'はじめから')}"></button><button type="button" class="title-hit title-hit-continue" id="continueBtn" aria-label="${escapeHtml(en?ui.continueAria:'つづきから')}"></button><p class="title-message" id="titleMessage" role="status" aria-live="polite"></p><p class="title-credit">© 2026 Tovrinea Studio</p></div><dialog id="nameDialog" class="name-dialog" aria-labelledby="nameDialogTitle"><form id="nameForm" novalidate><h2 id="nameDialogTitle">${escapeHtml(en?ui.nameDialogTitle:'この子の名前を決めてください')}</h2><label for="girlName">${escapeHtml(en?ui.nameLabel:'少女の名前')}</label><input id="girlName" name="girlName" type="text" maxlength="20" value="${escapeHtml(defaultName)}" autocomplete="off" required><p class="name-error" id="nameError" role="alert" aria-live="polite"></p><div class="name-dialog-buttons"><button type="button" id="nameBack">${escapeHtml(en?ui.nameBack:'もどる')}</button><button type="submit" class="name-confirm">${escapeHtml(en?ui.nameConfirm:'この名前で始める')}</button></div></form></dialog></section>`;
  const dialog=$('#nameDialog'),input=$('#girlName'),error=$('#nameError');
- $('#titleLangBtn').onclick=()=>{window.ELSEN_I18N?.toggleLang?.()};
+ $('#titleLangBtn').querySelectorAll('[data-lang]').forEach(btn=>{btn.onclick=()=>{window.ELSEN_I18N?.setLang?.(btn.dataset.lang)}});
  $('#newBtn').onclick=()=>{error.textContent='';input.value=defaultName;dialog.showModal();input.focus();input.select()};
  $('#nameBack').onclick=()=>dialog.close();
  $('#nameForm').onsubmit=event=>{event.preventDefault();const name=input.value.trim();if(!name){error.textContent=en?ui.nameRequired:'名前を入力してください。';input.focus();return}const startNew=()=>{dialog.close();beginNewGameWithName(name)};if(available){openSystemDialog({message:en?ui.overwriteMsg:'現在の記録が上書きされます。新しい育成を始めますか？',confirmLabel:en?ui.overwriteConfirm:'上書きして始める',cancelLabel:en?ui.cancel:'もどる',onConfirm:startNew});return}startNew()};
@@ -309,8 +309,8 @@ function endingPages(text,limit=83){
  const raw=String(text||'').trim();
  if(!raw)return [''];
  if(isEn()){
-  const enLimit=limit>=110?195:148;
-  const sentences=(raw.match(/[^.!?…]+(?:[.!?…]+(?:["”’])?)?/g)||[raw]).map(x=>x.trim()).filter(Boolean);
+  const enLimit=limit>=110?185:144;
+  const sentences=(raw.match(/[^.!?…]+(?:[.!?…]+(?:["”’»])?)?/g)||[raw]).map(x=>x.trim()).filter(Boolean);
   const pages=[];let chunk='';
   const pushWithWrap=str=>{
    if(str.length<=enLimit){pages.push(str);return}
@@ -655,7 +655,7 @@ render=function(){
  if(s?.phase==='trust100'){topButtons();trust100View();return}
  if(s?.phase==='opening'){topButtons();openingView();return}if(s?.phase==='result'){topButtons();reportView();return}if(s?.phase==='birthday'){topButtons();birthdayView();return}originalRender()}
 if(window.ELSEN_ENDING_STORY?.prologue)window.ELSEN_ENDING_STORY.prologue.image='birthday_18.webp';
-if(window.ELSEN_EN?.registerQuoteCatalog)window.ELSEN_EN.registerQuoteCatalog({DAILY_LINES,DAILY_HIGH_LINES,EARLY_TRUST_LINES,LOW_TRUST_LINES,EVENT_STORY:window.ELSEN_EVENT_STORY});
+for(const pack of [window.ELSEN_EN,window.ELSEN_ES]){if(pack?.registerQuoteCatalog)pack.registerQuoteCatalog({DAILY_LINES,DAILY_HIGH_LINES,EARLY_TRUST_LINES,LOW_TRUST_LINES,EVENT_STORY:window.ELSEN_EVENT_STORY});}
 if(window.ELSEN_I18N?.onChange)window.ELSEN_I18N.onChange(()=>{syncStaticChrome();render()});
 syncStaticChrome();
 s=null;render();

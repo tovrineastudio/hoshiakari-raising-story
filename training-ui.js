@@ -12,8 +12,8 @@ const CAREERS=[
  ['一般市民','特定の肩書きにとらわれず、自分らしい暮らしを築く道','上の5職業の条件を満たさなかった場合の進路。好きなことを大切に育てよう。']
 ];
 const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isEn=()=>Boolean(window.ELSEN_I18N?.isEn?.()&&window.ELSEN_EN);
-const en=()=>window.ELSEN_EN;
+const en=()=>window.ELSEN_I18N?.getData?.()||null;
+const isEn=()=>Boolean(window.ELSEN_I18N?.isTranslated?.()&&en());
 const statLabel=k=>isEn()?en().stats[k]||k:k;
 const actionName=(k,a)=>isEn()?en().actions[k]?.name||a.name:a.name;
 const actionDesc=(k,a)=>{
@@ -101,13 +101,14 @@ window.renderTrainingUI=function(api){
   const cHint=info?info.hint:hint;
   return `<section class="career-guide-card"><h3>${escape(cName)}</h3><p>${escape(cDesc)}</p><small>${EN?ui.careerGuideHintLabel:'育成のヒント'}</small><p>${escape(cHint)}</p></section>`;
  }).join('');
+ const lang=window.ELSEN_I18N?.getLang?.()||'ja';
  const langAria=window.ELSEN_I18N?window.ELSEN_I18N.shell('langSwitchAria'):'Switch language';
  document.querySelector('#app').innerHTML=`
  <div class="training-wrap">
  <section class="training-stage" aria-label="${escape(EN?ui.trainingAria:'リーヴェルクの育成メイン画面')}">
   <img class="training-background" src="assets/elsen_training_ui_bg_v2.webp" alt="" draggable="false" aria-hidden="true">
   <div class="training-top-title"><h2>${escape(EN?ui.trainingTitle:'星灯りの育成物語')}</h2><small>${escape(EN?ui.trainingSub:'— エルゼン王国 —')}</small></div>
-  <button type="button" class="lang-toggle training-lang-toggle" id="training-lang-toggle" aria-label="${escape(langAria)}" title="${escape(langAria)}"><span class="${!EN?'active':''}">JP</span><span class="lang-sep" aria-hidden="true">/</span><span class="${EN?'active':''}">EN</span></button>
+  <div class="lang-toggle training-lang-toggle" id="training-lang-toggle" role="group" aria-label="${escape(langAria)}"><button type="button" data-lang="ja" class="${lang==='ja'?'active':''}" aria-pressed="${lang==='ja'}">JP</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="en" class="${lang==='en'?'active':''}" aria-pressed="${lang==='en'}">EN</button><span class="lang-sep" aria-hidden="true">/</span><button type="button" data-lang="es" class="${lang==='es'?'active':''}" aria-pressed="${lang==='es'}">ES</button></div>
   <button type="button" class="training-top-button training-save" id="training-save">${escape(EN?ui.topbarSave:'記録を保存')}</button>
   <button type="button" class="training-top-button training-home" id="training-home">${escape(EN?ui.topbarHome:'タイトルへ')}</button>
   <div class="training-portrait" aria-label="${escape(EN?ui.portraitAria(api.age):`${api.age}歳の少女の立ち絵`)}" data-age-group="${Math.floor((api.age-12)/2)}"><div class="training-character-slot" aria-hidden="true"><img src="assets/${portraitForAge(api.age)}" alt="" draggable="false" onerror="this.hidden=true"></div></div>
@@ -125,7 +126,7 @@ window.renderTrainingUI=function(api){
  <div class="training-below"><p class="training-help">${escape(EN?ui.helpText:'予定カードを選ぶと、施設や行動の詳細を確認して変更できます。')}<span>${escape(EN?ui.helpMobile:'スマートフォンでは横向き表示をおすすめします。')}</span></p><div class="training-debug"><button type="button" id="training-debug-toggle">${escape(EN?ui.debugToggle:'開発・確認用設定')} ${api.debugOpen?'▲':'▼'}</button><div id="debugMount"></div></div></div>
  </div><dialog class="training-picker" id="training-action-dialog" aria-label="${escape(EN?ui.pickerAria:'育成行動を選択')}"></dialog><dialog class="career-guide-dialog" id="career-guide-dialog" aria-labelledby="career-guide-title"><div class="career-guide-head"><div><small>${escape(EN?ui.careerGuideKicker:'FUTURE PATHS')}</small><h2 id="career-guide-title">${escape(EN?ui.careerGuideTitle:'未来への道しるべ')}</h2></div><button type="button" class="career-guide-x" aria-label="${escape(EN?ui.close:'閉じる')}">×</button></div><p class="career-guide-intro">${escape(EN?ui.careerGuideIntro:'六つの未来には、それぞれの輝きがあります。育成の方向を考える手引きとしてご覧ください。')}</p><div class="career-guide-cards">${careersHtml}</div><p class="career-guide-note">${escape(EN?ui.careerGuideNote:'※これは進路の選択ではありません。条件を複数満たす場合は、既存の能力スコアによって進路が決まります。')}</p><button type="button" class="career-guide-return" id="career-guide-close">${escape(EN?ui.careerGuideReturn:'育成に戻る')}</button></dialog>`;
  document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>detailPicker(api,+b.dataset.card));
- document.querySelector('#training-lang-toggle').onclick=()=>{window.ELSEN_I18N?.toggleLang?.()};
+ document.querySelector('#training-lang-toggle').querySelectorAll('[data-lang]').forEach(btn=>{btn.onclick=()=>{window.ELSEN_I18N?.setLang?.(btn.dataset.lang)}});
  document.querySelector('#training-save').onclick=api.onSave;
  document.querySelector('#training-home').onclick=api.onHome;
  document.querySelector('#training-start').onclick=api.onStart;
