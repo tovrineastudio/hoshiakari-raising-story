@@ -44,7 +44,7 @@ const obs=new MutationObserver(()=>{mount();const app=document.querySelector('#a
  else if(app.querySelector('.phase-heading'))scene='result:'+app.querySelector('.phase-heading').textContent;
  else if(app.querySelector('.birthday-stage'))scene='birthday';
  else if(app.querySelector('#turning-close'))scene='turning:'+app.querySelector('.training-warnings')?.textContent.slice(0,80);
- if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目|Growing Milestone|Un paso al crecer/.test(scene)?'warning':'hope')}
+ if(scene!==lastScene){lastScene=scene;if(scene.startsWith('result:'))play('result');else if(scene.startsWith('birthday'))play('birthday');else if(scene.startsWith('turning:'))play(/成長の節目|Growing Milestone|Un paso al crecer|Marco do Crescimento/.test(scene)?'warning':'hope')}
 });
 document.addEventListener('click',event=>{const button=event.target.closest('button');if(!button||button.disabled||ui.contains(button))return;
  const id=button.id;

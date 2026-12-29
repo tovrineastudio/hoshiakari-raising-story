@@ -52,30 +52,30 @@ body.cinematic-mode main{padding:0;min-height:0}
 .opening-stage .opening-dialogue p{font-size:1.65cqw;line-height:1.55;max-height:100%;overflow:hidden;white-space:pre-line;padding-right:19%}
 .opening-dialogue .event-advance{right:12%;bottom:21%}
 @media(max-height:420px){.opening-stage .opening-dialogue p{font-size:max(12px,1.65cqw)}}
-/* English & Spanish storybook typography and overflow-safe dialogue/report sizing */
-:is(html[lang="en"],html[lang="es"]) .novel-screen,:is(html[lang="en"],html[lang="es"]) .report-screen{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
-:is(html[lang="en"],html[lang="es"]) .novel-location{font-size:1.38cqw;padding:.5% 2%}
-:is(html[lang="en"],html[lang="es"]) .novel-control{font:700 1.22cqw Georgia,"Palatino Linotype",serif;min-width:10.5cqw;padding:.2cqw 1cqw}
-:is(html[lang="en"],html[lang="es"]) .novel-name,:is(html[lang="en"],html[lang="es"]) .report-name{font:700 1.38cqw Georgia,"Palatino Linotype",serif}
-:is(html[lang="en"],html[lang="es"]) .novel-dialogue p,:is(html[lang="en"],html[lang="es"]) .event-dialogue p,:is(html[lang="en"],html[lang="es"]) .birthday-dialogue p,:is(html[lang="en"],html[lang="es"]) .opening-stage .opening-dialogue p{font-size:1.38cqw;line-height:1.48}
-:is(html[lang="en"],html[lang="es"]) .event-dialogue p{padding-right:17%}
-:is(html[lang="en"],html[lang="es"]) .opening-stage .opening-dialogue p{padding-right:18%}
-:is(html[lang="en"],html[lang="es"]) .event-advance{font:700 1.06cqw Georgia,"Palatino Linotype",serif;min-width:8.5cqw}
-:is(html[lang="en"],html[lang="es"]) .event-choices button{font:700 1.18cqw/1.35 Georgia,"Palatino Linotype",serif;padding:.65cqw 1.3cqw}
-:is(html[lang="en"],html[lang="es"]) .report-panel h2{font-size:1.7cqw}
-:is(html[lang="en"],html[lang="es"]) .report-period{font-size:1.02cqw}
-:is(html[lang="en"],html[lang="es"]) .report-section h3{font-size:1.05cqw}
-:is(html[lang="en"],html[lang="es"]) .report-row{font-size:.96cqw}
-:is(html[lang="en"],html[lang="es"]) .report-empty{font-size:1cqw}
-:is(html[lang="en"],html[lang="es"]) .report-trust-note{font-size:.92cqw;line-height:1.38}
-:is(html[lang="en"],html[lang="es"]) .report-comment p{font-size:1.36cqw;line-height:1.48}
-:is(html[lang="en"],html[lang="es"]) .report-next{font:700 1.54cqw/1.1 Georgia,"Palatino Linotype",serif}
-html[lang="es"] .novel-dialogue p,html[lang="es"] .event-dialogue p,html[lang="es"] .birthday-dialogue p,html[lang="es"] .opening-stage .opening-dialogue p{font-size:1.34cqw;line-height:1.46}
-html[lang="es"] .event-choices button{font-size:1.14cqw}
-html[lang="es"] .report-panel h2{font-size:1.58cqw}
-html[lang="es"] .report-row{font-size:.92cqw}
-html[lang="es"] .report-comment p{font-size:1.32cqw;line-height:1.46}
-html[lang="es"] .report-next{font-size:1.48cqw}
-@media(max-aspect-ratio:10/12){:is(html[lang="en"],html[lang="es"]) .novel-dialogue p{font-size:1.62cqw}:is(html[lang="en"],html[lang="es"]) .novel-control{font-size:1.38cqw}}
-@media(max-height:420px){:is(html[lang="en"],html[lang="es"]) .novel-dialogue p,:is(html[lang="en"],html[lang="es"]) .event-dialogue p,:is(html[lang="en"],html[lang="es"]) .opening-stage .opening-dialogue p{font-size:max(11px,1.34cqw)}:is(html[lang="en"],html[lang="es"]) .event-choices button{font-size:max(10.5px,1.14cqw)}:is(html[lang="en"],html[lang="es"]) .report-next{font-size:1.48cqw}}
+/* English, Spanish & Brazilian Portuguese storybook typography and overflow-safe dialogue/report sizing */
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-screen,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-screen{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-location{font-size:1.38cqw;padding:.5% 2%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-control{font:700 1.22cqw Georgia,"Palatino Linotype",serif;min-width:10.5cqw;padding:.2cqw 1cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-name,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-name{font:700 1.38cqw Georgia,"Palatino Linotype",serif}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .birthday-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .opening-stage .opening-dialogue p{font-size:1.38cqw;line-height:1.48}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-dialogue p{padding-right:17%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .opening-stage .opening-dialogue p{padding-right:18%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-advance{font:700 1.06cqw Georgia,"Palatino Linotype",serif;min-width:8.5cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-choices button{font:700 1.18cqw/1.35 Georgia,"Palatino Linotype",serif;padding:.65cqw 1.3cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-panel h2{font-size:1.7cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-period{font-size:1.02cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-section h3{font-size:1.05cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-row{font-size:.96cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-empty{font-size:1cqw}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-trust-note{font-size:.92cqw;line-height:1.38}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-comment p{font-size:1.36cqw;line-height:1.48}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-next{font:700 1.54cqw/1.1 Georgia,"Palatino Linotype",serif}
+:is(html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p,:is(html[lang="es"],html[lang="pt-BR"]) .event-dialogue p,:is(html[lang="es"],html[lang="pt-BR"]) .birthday-dialogue p,:is(html[lang="es"],html[lang="pt-BR"]) .opening-stage .opening-dialogue p{font-size:1.34cqw;line-height:1.46}
+:is(html[lang="es"],html[lang="pt-BR"]) .event-choices button{font-size:1.14cqw}
+:is(html[lang="es"],html[lang="pt-BR"]) .report-panel h2{font-size:1.58cqw}
+:is(html[lang="es"],html[lang="pt-BR"]) .report-row{font-size:.92cqw}
+:is(html[lang="es"],html[lang="pt-BR"]) .report-comment p{font-size:1.32cqw;line-height:1.46}
+:is(html[lang="es"],html[lang="pt-BR"]) .report-next{font-size:1.48cqw}
+@media(max-aspect-ratio:10/12){:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p{font-size:1.62cqw}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-control{font-size:1.38cqw}}
+@media(max-height:420px){:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .opening-stage .opening-dialogue p{font-size:max(11px,1.34cqw)}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-choices button{font-size:max(10.5px,1.14cqw)}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-next{font-size:1.48cqw}}
 

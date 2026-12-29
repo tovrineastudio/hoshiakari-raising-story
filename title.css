@@ -30,8 +30,8 @@ body.title-mode main{min-height:0;padding:0}
 .lang-toggle button.active{color:#ffe99e;font-weight:800;background:rgba(255,233,158,.15)}
 .lang-toggle .lang-sep{opacity:.42;user-select:none}
 .title-lang-toggle{position:absolute;top:2%;left:27.5%;z-index:20;padding:clamp(3px,.32cqw,6px) clamp(5px,.48cqw,9px);font-size:clamp(9px,.76cqw,13px)}
-:is(html[lang="en"],html[lang="es"]) .title-message,:is(html[lang="en"],html[lang="es"]) .title-credit,:is(html[lang="en"],html[lang="es"]) .name-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
-:is(html[lang="en"],html[lang="es"]) .name-dialog input{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-:is(html[lang="en"],html[lang="es"]) .name-dialog h2{font-size:clamp(19px,2.2vw,26px);line-height:1.38}
-:is(html[lang="en"],html[lang="es"]) .name-dialog-buttons button{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-weight:700}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-message,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-credit,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .name-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .name-dialog input{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .name-dialog h2{font-size:clamp(19px,2.2vw,26px);line-height:1.38}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .name-dialog-buttons button{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-weight:700}
 

@@ -11,7 +11,7 @@
   'use strict';
 
   const LANG_KEY = 'elsen-lang-v1';
-  const LANG_ORDER = ['ja', 'en', 'es'];
+  const LANG_ORDER = ['ja', 'en', 'es', 'pt-BR'];
   const SUPPORTED = new Set(LANG_ORDER);
   const listeners = new Set();
 
@@ -20,6 +20,7 @@
     const lower = value.trim().toLowerCase();
     if (lower === 'en' || lower.startsWith('en-')) return 'en';
     if (lower === 'es' || lower.startsWith('es-')) return 'es';
+    if (lower === 'pt' || lower === 'pt-br' || lower === 'pt_br' || lower.startsWith('pt-')) return 'pt-BR';
     return 'ja';
   }
 
@@ -28,8 +29,9 @@
       const params = new URLSearchParams(win.location?.search || '');
       const q = params.get('lang');
       if (q) {
+        const lower = q.trim().toLowerCase();
         const norm = normalizeLang(q);
-        if (SUPPORTED.has(norm) && (q.toLowerCase().startsWith('ja') || q.toLowerCase().startsWith('en') || q.toLowerCase().startsWith('es'))) {
+        if (SUPPORTED.has(norm) && (lower.startsWith('ja') || lower.startsWith('en') || lower.startsWith('es') || lower.startsWith('pt'))) {
           return norm;
         }
       }
@@ -303,6 +305,91 @@
       langLabel: 'Idioma',
       langSwitchAria: 'Cambiar idioma (japonés, inglés, español)',
     },
+    'pt-BR': {
+      docTitle: 'Reino de Elsen: Conto de Luz Estelar',
+      appName: 'Conto de Luz Estelar',
+      subtitle: 'Reino de Elsen',
+      viewportLabel: 'Reino de Elsen: Conto de Luz Estelar',
+      fsEnter: 'TELA CHEIA',
+      fsExit: 'SAIR',
+      fsEnterAria: 'Ativar tela cheia',
+      fsExitAria: 'Sair da tela cheia',
+      fsPromptDefault: 'Recomendamos jogar em tela cheia',
+      fsPromptIOS: 'Adicione à Tela de Início para tela cheia',
+      fsPromptAria: 'Recomendação de tela cheia',
+      closeGuide: 'Fechar aviso',
+      close: 'Fechar',
+      rotateGuideAria: 'Aviso de modo horizontal',
+      rotatePwaTitle: 'Gire o seu aparelho',
+      rotatePwaDesc: 'No aplicativo instalado, o padrão é jogar na horizontal em tela cheia.',
+      rotateBrowserTitle: 'Melhor na horizontal',
+      rotateBrowserDesc: 'Gire o aparelho na horizontal para ver o jogo maior e mais confortável.',
+      fsToastPwa: 'Jogando em modo aplicativo em tela cheia pela Tela de Início.',
+      fsToastIos: 'No iPhone, abra Compartilhar, toque em “Adicionar à Tela de Início” e abra pelo ícone para jogar em tela cheia.',
+      fsToastIosShort: 'No iPhone, toque em “Adicionar à Tela de Início” em Compartilhar para jogar em tela cheia.',
+      fsToastUnsupported: 'Este navegador não suporta tela cheia. Você pode continuar jogando normalmente.',
+      fsToastFailed: 'Não foi possível ativar a tela cheia. Você pode continuar na visualização normal.',
+      fsToastEnvFailed: 'A tela cheia não está disponível neste ambiente. Você pode continuar jogando normalmente.',
+      pwaBarAria: 'Gerenciamento do app e do save',
+      backupBtn: 'Backup do Save',
+      backupBtnAria: 'Fazer backup ou transferir dados salvos',
+      installBtn: 'Instalar App',
+      installBtnAria: 'Instalar como aplicativo',
+      updateBanner: 'Uma nova versão está disponível (seus dados salvos continuam seguros)',
+      updateApply: 'Atualizar agora',
+      updateApplying: 'Atualizando…',
+      updateLater: 'Depois',
+      offlineBadge: 'Jogando offline',
+      installedToast: 'Instalado como aplicativo. Você já pode abrir pela Tela de Início.',
+      modalGuideDefault: 'Guia',
+      installModalTitleIOS: 'Adicionar à Tela de Início (iPhone / iPad)',
+      installModalTitleOther: 'Como instalar como aplicativo',
+      installLeadIOS: 'Adicione este jogo pelo menu Compartilhar do Safari para jogar na horizontal em tela cheia, sem a barra do navegador.',
+      installLeadAndroid: 'Instale pelo menu do Chrome para abrir direto da Tela de Início, ou continue jogando no navegador.',
+      installLeadPC: 'Instale pelo ícone na barra de endereço ou pelo menu do Chrome ou Edge. Você também pode continuar jogando no navegador.',
+      installStepsIOS: [
+        'Verifique se esta página está aberta no Safari (se abriu em outro app, escolha “Abrir no Safari”).',
+        'Toque no botão “Compartilhar” (quadrado com seta para cima) na parte inferior (ou superior no iPad).',
+        'Escolha “Adicionar à Tela de Início” e toque em “Adicionar” no canto superior direito.',
+        'Abra “Conto de Luz Estelar” pelo ícone na sua Tela de Início.',
+      ],
+      installStepsAndroid: [
+        'Abra esta página no Chrome.',
+        'Toque no menu (⋮) no canto superior direito.',
+        'Escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.',
+      ],
+      installStepsPC: [
+        'Abra esta página no Chrome ou Microsoft Edge.',
+        'Clique no ícone de instalação na barra de endereço ou selecione “Instalar aplicativo” no menu.',
+        'Em outros navegadores (como o Firefox), salve esta página nos favoritos para jogar quando quiser.',
+      ],
+      installNoteIOS: 'Obs.: No iOS, o Safari e o app da Tela de Início guardam dados salvos separadamente. Use “Backup do Save” na tela inicial para transferir seu progresso.',
+      backupTitle: 'Backup e Transferência de Save',
+      backupLead: 'Exporte ou restaure seu progresso e ajustes de som em JSON. As atualizações mantêm seu save automaticamente, e isso ajuda ao trocar de aparelho ou migrar do Safari para o app.',
+      backupExportHeading: '1. Exportar dados atuais',
+      backupCopyBtn: 'Copiar código',
+      backupDownloadBtn: 'Salvar arquivo (.json)',
+      backupEmptyNote: 'Ainda não há dados salvos neste navegador.',
+      backupImportHeading: '2. Restaurar dados salvos',
+      backupPlaceholder: 'Cole aqui seu código de transferência (JSON) ou selecione um arquivo abaixo',
+      backupRestoreBtn: 'Restaurar código',
+      backupFileBtn: 'Restaurar arquivo',
+      backupCopied: 'Código copiado para a área de transferência.',
+      backupCopiedFallback: 'O código apareceu abaixo. Selecione tudo e copie.',
+      backupDownloaded: 'Arquivo de backup salvo com sucesso.',
+      backupRestored: 'Dados restaurados. Atualizando a tela inicial…',
+      backupPastePrompt: 'Cole um código de transferência primeiro.',
+      backupReadFailed: 'Não foi possível ler o arquivo selecionado.',
+      backupErrNoStorage: 'O acesso ao armazenamento não está disponível neste ambiente.',
+      backupErrJson: 'Formato de dados inválido (erro ao ler JSON).',
+      backupErrEmpty: 'Os dados de transferência estão vazios ou inválidos.',
+      backupErrWrongApp: 'Estes dados não pertencem a Conto de Luz Estelar.',
+      backupErrNoData: 'Nenhum dado restaurável foi encontrado.',
+      backupErrMissingFields: 'Faltam campos obrigatórios nos dados salvos.',
+      backupErrQuota: 'Não foi possível salvar devido ao limite de armazenamento do navegador.',
+      langLabel: 'Idioma',
+      langSwitchAria: 'Trocar idioma (japonês, inglês, espanhol, português do Brasil)',
+    },
   };
 
   function applyDocumentLang(lang) {
@@ -379,6 +466,10 @@
     return currentLang === 'es';
   }
 
+  function isPtBr() {
+    return currentLang === 'pt-BR';
+  }
+
   function isTranslated() {
     return currentLang !== 'ja';
   }
@@ -386,6 +477,7 @@
   function getData(lang = currentLang) {
     if (lang === 'en') return win.ELSEN_EN || null;
     if (lang === 'es') return win.ELSEN_ES || null;
+    if (lang === 'pt-BR') return win.ELSEN_PT_BR || null;
     return null;
   }
 
@@ -429,6 +521,7 @@
     getLang,
     isEn,
     isEs,
+    isPtBr,
     isTranslated,
     getData,
     setLang,
