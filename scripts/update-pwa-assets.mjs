@@ -37,6 +37,7 @@ const CORE_MEDIA_FILES = new Set([
   'assets/title_screen_en.webp',
   'assets/title_screen_es.webp',
   'assets/title_screen_pt_br.webp',
+  'assets/title_screen_zh_tw.webp',
   'assets/elsen_training_ui_bg_v2.webp',
   'assets/ui_button_v2.webp',
   'assets/ui_dialogue_v2.webp',

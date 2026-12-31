@@ -78,4 +78,6 @@ body.cinematic-mode main{padding:0;min-height:0}
 :is(html[lang="es"],html[lang="pt-BR"]) .report-next{font-size:1.48cqw}
 @media(max-aspect-ratio:10/12){:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p{font-size:1.62cqw}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-control{font-size:1.38cqw}}
 @media(max-height:420px){:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .novel-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-dialogue p,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .opening-stage .opening-dialogue p{font-size:max(11px,1.34cqw)}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .event-choices button{font-size:max(10.5px,1.14cqw)}:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .report-next{font-size:1.48cqw}}
+html[lang="zh-TW"] .novel-screen,html[lang="zh-TW"] .report-screen,html[lang="zh-TW"] .novel-control,html[lang="zh-TW"] .novel-name,html[lang="zh-TW"] .report-name,html[lang="zh-TW"] .event-advance,html[lang="zh-TW"] .event-choices button,html[lang="zh-TW"] .report-next{font-family:"Noto Serif TC","Songti TC","PMingLiU","PingFang TC","Microsoft JhengHei",serif}
+
 

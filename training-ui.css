@@ -157,7 +157,7 @@ body.training-mode .training-warnings:not(:empty):not(.training-warning-ticker){
  .picker-actions{grid-template-columns:1fr}.picker-action{min-height:88px}
 }
 /* Language switcher in the open emerald header region between title subtitle and BGM controls */
-.training-lang-toggle{position:absolute;top:1.5%;left:45.8%;height:4%;z-index:20;padding:0 clamp(4px,.42cqw,8px);font-size:clamp(9px,.78cqw,13px)}
+.training-lang-toggle{position:absolute;top:1.5%;left:41.8%;height:4%;z-index:20;padding:0 clamp(4px,.35cqw,7px);font-size:clamp(8.5px,.71cqw,12px)}
 /* English, Spanish & Brazilian Portuguese typography & geometry adjustments to prevent clipping or etched-groove overlap */
 :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-wrap,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .career-guide-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
 :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-top-title h2{font-size:1.76cqw;letter-spacing:.03em}
@@ -222,7 +222,8 @@ body.training-mode .training-warnings:not(:empty):not(.training-warning-ticker){
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-warning-ticker{font-size:13.5px}
 }
 @media(max-width:650px) and (orientation:portrait){
- .training-lang-toggle{top:99px;right:10px;height:30px;padding:0 6px;font-size:11px}
+ .training-lang-toggle{top:99px;right:10px;height:30px;padding:0 5px;font-size:10px;gap:.08em}
+ .training-lang-toggle button{padding:.14em .2em}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-top-title h2{font-size:18px}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-date{font-size:11px}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-stat{font-size:11.5px}
@@ -233,4 +234,16 @@ body.training-mode .training-warnings:not(:empty):not(.training-warning-ticker){
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-card-effect{font-size:9.5px}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-card-burden{font-size:9px}
 }
+/* Taiwanese Traditional Chinese typography & gentle fit rules */
+html[lang="zh-TW"] .training-wrap,html[lang="zh-TW"] .career-guide-dialog{font-family:"Noto Serif TC","Songti TC","PMingLiU","PingFang TC","Microsoft JhengHei",serif}
+html[lang="zh-TW"] .training-career-guide{font-family:"Noto Serif TC","Songti TC","PMingLiU","PingFang TC","Microsoft JhengHei",serif}
+html[lang="zh-TW"] .training-girl-speech,html[lang="zh-TW"] .training-girl-speech.training-growth-notice,html[lang="zh-TW"] .growth-notice-close,html[lang="zh-TW"] .training-warning-ticker,html[lang="zh-TW"] .training-picker,html[lang="zh-TW"] .training-below{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif}
+html[lang="zh-TW"] .training-date{grid-template-columns:36% 32% 32%;font-size:1.42cqw}
+html[lang="zh-TW"] .training-card-burden{font-size:.88cqw;overflow:hidden;text-overflow:ellipsis}
+html[lang="zh-TW"] .training-cost{font-size:1.1cqw;gap:3%}
+@media(max-width:1050px) and (orientation:portrait){
+ html[lang="zh-TW"] .training-date{font-size:clamp(12px,1.55vw,16px)}
+ html[lang="zh-TW"] .training-cost{font-size:12.5px}
+}
+
 

@@ -11,7 +11,7 @@
   'use strict';
 
   const LANG_KEY = 'elsen-lang-v1';
-  const LANG_ORDER = ['ja', 'en', 'es', 'pt-BR'];
+  const LANG_ORDER = ['ja', 'en', 'es', 'pt-BR', 'zh-TW'];
   const SUPPORTED = new Set(LANG_ORDER);
   const listeners = new Set();
 
@@ -21,6 +21,7 @@
     if (lower === 'en' || lower.startsWith('en-')) return 'en';
     if (lower === 'es' || lower.startsWith('es-')) return 'es';
     if (lower === 'pt' || lower === 'pt-br' || lower === 'pt_br' || lower.startsWith('pt-')) return 'pt-BR';
+    if (lower === 'zh' || lower === 'zh-tw' || lower === 'zh_tw' || lower === 'zh-hant' || lower === 'zh_hant' || lower === 'zh-hk' || lower.startsWith('zh-')) return 'zh-TW';
     return 'ja';
   }
 
@@ -31,7 +32,7 @@
       if (q) {
         const lower = q.trim().toLowerCase();
         const norm = normalizeLang(q);
-        if (SUPPORTED.has(norm) && (lower.startsWith('ja') || lower.startsWith('en') || lower.startsWith('es') || lower.startsWith('pt'))) {
+        if (SUPPORTED.has(norm) && (lower.startsWith('ja') || lower.startsWith('en') || lower.startsWith('es') || lower.startsWith('pt') || lower.startsWith('zh'))) {
           return norm;
         }
       }
@@ -390,6 +391,91 @@
       langLabel: 'Idioma',
       langSwitchAria: 'Trocar idioma (japonês, inglês, espanhol, português do Brasil)',
     },
+    'zh-TW': {
+      docTitle: '艾爾森王國 星燈育成物語',
+      appName: '星燈育成物語',
+      subtitle: '艾爾森王國',
+      viewportLabel: '艾爾森王國 星燈育成物語',
+      fsEnter: '全螢幕顯示',
+      fsExit: '離開全螢幕',
+      fsEnterAria: '切換為全螢幕顯示',
+      fsExitAria: '離開全螢幕顯示',
+      fsPromptDefault: '建議使用全螢幕遊玩',
+      fsPromptIOS: '加入主畫面即可全螢幕遊玩',
+      fsPromptAria: '全螢幕遊玩建議',
+      closeGuide: '關閉說明',
+      close: '關閉',
+      rotateGuideAria: '橫向顯示建議',
+      rotatePwaTitle: '請將裝置轉為橫向',
+      rotatePwaDesc: '應用程式版預設以橫向全螢幕進行遊玩。',
+      rotateBrowserTitle: '建議以橫向畫面遊玩',
+      rotateBrowserDesc: '將裝置橫放可以更寬廣舒適地欣賞畫面。',
+      fsToastPwa: '目前已從主畫面以全螢幕應用程式模式啟動。',
+      fsToastIos: '在 iPhone 上，請從分享選單點選「加入主畫面」，並從主畫面圖示啟動即可全螢幕遊玩。',
+      fsToastIosShort: '在 iPhone 上，從分享選單點選「加入主畫面」即可全螢幕遊玩。',
+      fsToastUnsupported: '您目前的瀏覽器不支援全螢幕顯示，可以直接以一般畫面繼續遊玩。',
+      fsToastFailed: '無法切換為全螢幕顯示，請以一般畫面繼續遊玩。',
+      fsToastEnvFailed: '此環境無法切換全螢幕顯示，請以一般畫面繼續遊玩。',
+      pwaBarAria: '應用程式與存檔管理',
+      backupBtn: '存檔繼承與備份',
+      backupBtnAria: '繼承或備份遊戲存檔',
+      installBtn: '安裝應用程式',
+      installBtnAria: '安裝為應用程式',
+      updateBanner: '有新版本可供更新（遊戲存檔將會完整保留）',
+      updateApply: '立即更新',
+      updateApplying: '更新中……',
+      updateLater: '稍後再說',
+      offlineBadge: '離線模式遊玩中',
+      installedToast: '已安裝為應用程式，您現在可以從主畫面直接啟動。',
+      modalGuideDefault: '說明',
+      installModalTitleIOS: '在 iPhone / iPad 加入主畫面',
+      installModalTitleOther: '如何安裝為應用程式',
+      installLeadIOS: '從 Safari 的分享選單加入主畫面後，就能以無網址列的橫向全螢幕應用程式舒適遊玩。',
+      installLeadAndroid: '可從 Chrome 等瀏覽器選單加入主畫面成為應用程式，也可不安裝直接於瀏覽器遊玩。',
+      installLeadPC: '可從支援的瀏覽器（Chrome / Edge 等）選單或網址列圖示安裝為應用程式，也能照常於瀏覽器遊玩。',
+      installStepsIOS: [
+        '請確認目前是以 Safari 開啟本頁（若從 LINE、X 等 App 內建瀏覽器開啟，請選擇「在 Safari 開啟」）。',
+        '點選畫面下方（iPad 為上方）的「分享」按鈕（方框加上向上箭頭）。',
+        '在選單中選擇「加入主畫面」，再點選右上角的「新增」。',
+        '從主畫面上的「星燈育成物語」圖示啟動遊戲即可。',
+      ],
+      installStepsAndroid: [
+        '使用 Chrome 開啟本頁面。',
+        '點選畫面右上角的選單（⋮）。',
+        '選擇「安裝應用程式」或「加到主畫面」。',
+      ],
+      installStepsPC: [
+        '使用 Chrome 或 Microsoft Edge 開啟本頁面。',
+        '點擊網址列右側的安裝圖示，或在瀏覽器選單選擇「安裝應用程式」。',
+        '若使用其他瀏覽器（如 Firefox），加入書籤即可隨時輕鬆遊玩。',
+      ],
+      installNoteIOS: '※ 受限於 iOS 系統機制，Safari 版與主畫面應用程式版的存檔可能會分開保存。若要轉移現有進度，請從標題畫面的「存檔繼承與備份」複製並還原。',
+      backupTitle: '存檔繼承與備份',
+      backupLead: '可將育成紀錄與音量設定匯出或還原為 JSON 資料。更新時通常會自動保留存檔，更換裝置或從 iPhone Safari 版轉移至應用程式版時歡迎善加利用。',
+      backupExportHeading: '1. 匯出目前的紀錄',
+      backupCopyBtn: '複製繼承碼',
+      backupDownloadBtn: '儲存為檔案 (.json)',
+      backupEmptyNote: '目前此瀏覽器尚未儲存任何育成紀錄。',
+      backupImportHeading: '2. 讀取並還原紀錄',
+      backupPlaceholder: '請在此貼上繼承碼（JSON），或點選下方按鈕選擇備份檔案',
+      backupRestoreBtn: '還原貼上的資料',
+      backupFileBtn: '從檔案還原',
+      backupCopied: '已將繼承碼複製到剪貼簿。',
+      backupCopiedFallback: '已在下方欄位顯示繼承碼，請全選並自行複製。',
+      backupDownloaded: '已匯出存檔備份檔案。',
+      backupRestored: '已還原存檔資料，正在重新整理標題畫面……',
+      backupPastePrompt: '請先貼上繼承碼。',
+      backupReadFailed: '讀取檔案失敗。',
+      backupErrNoStorage: '此環境無法存取存檔空間。',
+      backupErrJson: '繼承資料格式不正確（JSON 解析錯誤）。',
+      backupErrEmpty: '繼承資料為空或無效。',
+      backupErrWrongApp: '這份資料並非本遊戲的存檔備份。',
+      backupErrNoData: '檔案中未包含可還原的存檔資料。',
+      backupErrMissingFields: '育成存檔資料缺少必要欄位。',
+      backupErrQuota: '瀏覽器儲存空間不足或受到限制，無法寫入資料。',
+      langLabel: '語言切換',
+      langSwitchAria: '切換語言（日文、英文、西班牙文、巴西葡萄牙文、繁體中文）',
+    },
   };
 
   function applyDocumentLang(lang) {
@@ -470,6 +556,10 @@
     return currentLang === 'pt-BR';
   }
 
+  function isZhTw() {
+    return currentLang === 'zh-TW';
+  }
+
   function isTranslated() {
     return currentLang !== 'ja';
   }
@@ -478,6 +568,7 @@
     if (lang === 'en') return win.ELSEN_EN || null;
     if (lang === 'es') return win.ELSEN_ES || null;
     if (lang === 'pt-BR') return win.ELSEN_PT_BR || null;
+    if (lang === 'zh-TW') return win.ELSEN_ZH_TW || null;
     return null;
   }
 
@@ -522,6 +613,7 @@
     isEn,
     isEs,
     isPtBr,
+    isZhTw,
     isTranslated,
     getData,
     setLang,
