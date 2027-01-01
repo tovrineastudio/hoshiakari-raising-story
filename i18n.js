@@ -11,7 +11,7 @@
   'use strict';
 
   const LANG_KEY = 'elsen-lang-v1';
-  const LANG_ORDER = ['ja', 'en', 'es', 'pt-BR', 'zh-TW'];
+  const LANG_ORDER = ['ja', 'en', 'es', 'pt-BR', 'zh-TW', 'ko-KR'];
   const SUPPORTED = new Set(LANG_ORDER);
   const listeners = new Set();
 
@@ -22,6 +22,7 @@
     if (lower === 'es' || lower.startsWith('es-')) return 'es';
     if (lower === 'pt' || lower === 'pt-br' || lower === 'pt_br' || lower.startsWith('pt-')) return 'pt-BR';
     if (lower === 'zh' || lower === 'zh-tw' || lower === 'zh_tw' || lower === 'zh-hant' || lower === 'zh_hant' || lower === 'zh-hk' || lower.startsWith('zh-')) return 'zh-TW';
+    if (lower === 'ko' || lower === 'ko-kr' || lower === 'ko_kr' || lower.startsWith('ko-')) return 'ko-KR';
     return 'ja';
   }
 
@@ -32,7 +33,7 @@
       if (q) {
         const lower = q.trim().toLowerCase();
         const norm = normalizeLang(q);
-        if (SUPPORTED.has(norm) && (lower.startsWith('ja') || lower.startsWith('en') || lower.startsWith('es') || lower.startsWith('pt') || lower.startsWith('zh'))) {
+        if (SUPPORTED.has(norm) && (lower.startsWith('ja') || lower.startsWith('en') || lower.startsWith('es') || lower.startsWith('pt') || lower.startsWith('zh') || lower.startsWith('ko'))) {
           return norm;
         }
       }
@@ -476,6 +477,91 @@
       langLabel: '語言切換',
       langSwitchAria: '切換語言（日文、英文、西班牙文、巴西葡萄牙文、繁體中文）',
     },
+    'ko-KR': {
+      docTitle: '엘젠 왕국 별빛의 육성 이야기',
+      appName: '별빛의 육성 이야기',
+      subtitle: '엘젠 왕국',
+      viewportLabel: '엘젠 왕국 별빛의 육성 이야기',
+      fsEnter: '전체 화면',
+      fsExit: '전체 화면 종료',
+      fsEnterAria: '전체 화면으로 전환',
+      fsExitAria: '전체 화면 해제',
+      fsPromptDefault: '전체 화면으로 플레이하는 것을 추천합니다',
+      fsPromptIOS: '홈 화면에 추가하면 전체 화면으로 플레이할 수 있습니다',
+      fsPromptAria: '전체 화면 플레이 안내',
+      closeGuide: '안내 닫기',
+      close: '닫기',
+      rotateGuideAria: '가로 화면 안내',
+      rotatePwaTitle: '기기를 가로로 돌려 주세요',
+      rotatePwaDesc: '앱 모드에서는 가로 전체 화면 플레이를 기본으로 지원합니다.',
+      rotateBrowserTitle: '가로 화면 플레이를 추천합니다',
+      rotateBrowserDesc: '기기를 가로로 돌리면 더 크고 쾌적한 화면으로 즐길 수 있습니다.',
+      fsToastPwa: '홈 화면에서 전체 화면(웹 앱) 모드로 실행 중입니다.',
+      fsToastIos: 'iPhone에서는 공유 메뉴에서 “홈 화면에 추가”한 뒤, 홈 화면 아이콘으로 실행하면 전체 화면으로 플레이할 수 있습니다.',
+      fsToastIosShort: 'iPhone에서는 공유 메뉴에서 “홈 화면에 추가”하면 전체 화면으로 플레이할 수 있습니다.',
+      fsToastUnsupported: '사용 중인 브라우저에서는 전체 화면을 지원하지 않습니다. 현재 화면 그대로 플레이하실 수 있습니다.',
+      fsToastFailed: '전체 화면으로 전환하지 못했습니다. 일반 화면으로 계속 플레이하실 수 있습니다.',
+      fsToastEnvFailed: '이 환경에서는 전체 화면으로 전환할 수 없습니다. 일반 화면으로 계속 플레이하실 수 있습니다.',
+      pwaBarAria: '앱 및 저장 데이터 관리',
+      backupBtn: '데이터 백업',
+      backupBtnAria: '저장 데이터 이어받기 및 백업',
+      installBtn: '앱으로 설치',
+      installBtnAria: '앱으로 설치',
+      updateBanner: '새 버전이 준비되었습니다 (저장 데이터는 안전하게 유지됩니다)',
+      updateApply: '지금 업데이트',
+      updateApplying: '업데이트 중…',
+      updateLater: '나중에',
+      offlineBadge: '오프라인 모드로 플레이 중',
+      installedToast: '앱으로 설치되었습니다. 홈 화면에서 바로 실행할 수 있습니다.',
+      modalGuideDefault: '안내',
+      installModalTitleIOS: 'iPhone / iPad 홈 화면에 추가하기',
+      installModalTitleOther: '앱으로 설치하는 방법',
+      installLeadIOS: 'Safari 공유 메뉴에서 홈 화면에 추가하면 주소창 없이 가로 전체 화면 앱으로 쾌적하게 플레이할 수 있습니다.',
+      installLeadAndroid: 'Chrome 등의 브라우저 메뉴에서 앱으로 홈 화면에 추가할 수 있습니다. 설치하지 않고 브라우저에서 그대로 즐기실 수도 있습니다.',
+      installLeadPC: '지원 브라우저(Chrome / Edge 등)의 메뉴나 주소창 아이콘에서 앱으로 설치할 수 있습니다. 일반 브라우저 상태 그대로도 플레이할 수 있습니다.',
+      installStepsIOS: [
+        'Safari에서 이 페이지가 열려 있는지 확인해 주세요. (카카오톡·X 등의 인앱 브라우저라면 “Safari로 열기”를 선택해 주세요.)',
+        '화면 하단(iPad는 상단)의 “공유” 버튼(네모에 위쪽 화살표)을 탭합니다.',
+        '메뉴에서 “홈 화면에 추가”를 선택하고 오른쪽 상단의 “추가”를 탭합니다.',
+        '홈 화면에 추가된 “별빛의 육성 이야기” 아이콘으로 실행해 주세요.',
+      ],
+      installStepsAndroid: [
+        'Chrome에서 이 페이지를 엽니다.',
+        '화면 오른쪽 상단의 메뉴(⋮)를 탭합니다.',
+        '“앱 설치” 또는 “홈 화면에 추가”를 선택해 주세요.',
+      ],
+      installStepsPC: [
+        'Chrome 또는 Microsoft Edge에서 이 페이지를 엽니다.',
+        '주소창 오른쪽의 설치 아이콘이나 브라우저 메뉴에서 “앱 설치”를 선택합니다.',
+        '미지원 브라우저(Firefox 등)에서는 북마크에 추가해 두시면 언제든 편하게 플레이할 수 있습니다.',
+      ],
+      installNoteIOS: '※ iOS 정책상 Safari와 홈 화면 앱의 저장 데이터가 별도로 관리될 수 있습니다. 기존 기록을 옮기려면 타이틀 화면의 “데이터 백업”에서 복사해 복원해 주세요.',
+      backupTitle: '저장 데이터 이어받기 및 백업',
+      backupLead: '육성 기록과 음량 설정을 JSON 데이터로 내보내거나 복원할 수 있습니다. 업데이트 시에도 보통 자동으로 유지되지만, 기기 변경이나 iPhone Safari→앱 전환 시 활용해 주세요.',
+      backupExportHeading: '1. 현재 기록 내보내기',
+      backupCopyBtn: '이어받기 코드 복사',
+      backupDownloadBtn: '파일로 저장 (.json)',
+      backupEmptyNote: '현재 이 브라우저에 저장된 육성 기록이 없습니다.',
+      backupImportHeading: '2. 기록 불러오기 및 복원',
+      backupPlaceholder: '여기에 이어받기 코드(JSON)를 붙여넣거나 아래 버튼으로 백업 파일을 선택해 주세요',
+      backupRestoreBtn: '붙여넣은 데이터 복원',
+      backupFileBtn: '파일에서 복원',
+      backupCopied: '이어받기 코드를 클립보드에 복사했습니다.',
+      backupCopiedFallback: '아래 입력란에 이어받기 코드를 표시했습니다. 전체 선택 후 복사해 주세요.',
+      backupDownloaded: '저장 데이터 백업 파일을 내보냈습니다.',
+      backupRestored: '저장 데이터를 복원했습니다. 타이틀 화면을 새로고침합니다…',
+      backupPastePrompt: '먼저 이어받기 코드를 붙여넣어 주세요.',
+      backupReadFailed: '파일을 읽지 못했습니다.',
+      backupErrNoStorage: '이 환경에서는 저장 공간에 접근할 수 없습니다.',
+      backupErrJson: '이어받기 데이터 형식이 올바르지 않습니다 (JSON 파싱 오류).',
+      backupErrEmpty: '이어받기 데이터가 비어 있거나 올바르지 않습니다.',
+      backupErrWrongApp: '이 게임의 저장 데이터가 아닙니다.',
+      backupErrNoData: '복원할 수 있는 저장 데이터가 포함되어 있지 않습니다.',
+      backupErrMissingFields: '육성 저장 데이터의 필수 항목이 누락되었습니다.',
+      backupErrQuota: '브라우저 저장 용량 부족 또는 제한으로 기록을 저장할 수 없습니다.',
+      langLabel: '언어 선택',
+      langSwitchAria: '언어 변경 (일본어, 영어, 스페인어, 브라질 포르투갈어, 번체 중국어, 한국어)',
+    },
   };
 
   function applyDocumentLang(lang) {
@@ -560,6 +646,10 @@
     return currentLang === 'zh-TW';
   }
 
+  function isKoKr() {
+    return currentLang === 'ko-KR';
+  }
+
   function isTranslated() {
     return currentLang !== 'ja';
   }
@@ -569,6 +659,7 @@
     if (lang === 'es') return win.ELSEN_ES || null;
     if (lang === 'pt-BR') return win.ELSEN_PT_BR || null;
     if (lang === 'zh-TW') return win.ELSEN_ZH_TW || null;
+    if (lang === 'ko-KR') return win.ELSEN_KO_KR || null;
     return null;
   }
 
@@ -614,6 +705,7 @@
     isEs,
     isPtBr,
     isZhTw,
+    isKoKr,
     isTranslated,
     getData,
     setLang,

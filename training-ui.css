@@ -157,7 +157,7 @@ body.training-mode .training-warnings:not(:empty):not(.training-warning-ticker){
  .picker-actions{grid-template-columns:1fr}.picker-action{min-height:88px}
 }
 /* Language switcher in the open emerald header region between title subtitle and BGM controls */
-.training-lang-toggle{position:absolute;top:1.5%;left:41.8%;height:4%;z-index:20;padding:0 clamp(4px,.35cqw,7px);font-size:clamp(8.5px,.71cqw,12px)}
+.training-lang-toggle{position:absolute;top:1.5%;left:39.2%;height:4%;z-index:20;padding:0 clamp(3px,.3cqw,6px);font-size:clamp(8px,.66cqw,11.5px)}
 /* English, Spanish & Brazilian Portuguese typography & geometry adjustments to prevent clipping or etched-groove overlap */
 :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-wrap,:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .career-guide-dialog{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif}
 :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-top-title h2{font-size:1.76cqw;letter-spacing:.03em}
@@ -222,8 +222,8 @@ body.training-mode .training-warnings:not(:empty):not(.training-warning-ticker){
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-warning-ticker{font-size:13.5px}
 }
 @media(max-width:650px) and (orientation:portrait){
- .training-lang-toggle{top:99px;right:10px;height:30px;padding:0 5px;font-size:10px;gap:.08em}
- .training-lang-toggle button{padding:.14em .2em}
+ .training-lang-toggle{top:99px;right:8px;height:30px;padding:0 4px;font-size:9.2px;gap:.06em}
+ .training-lang-toggle button{padding:.12em .16em}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-top-title h2{font-size:18px}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-date{font-size:11px}
  :is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .training-stat{font-size:11.5px}
@@ -244,6 +244,23 @@ html[lang="zh-TW"] .training-cost{font-size:1.1cqw;gap:3%}
 @media(max-width:1050px) and (orientation:portrait){
  html[lang="zh-TW"] .training-date{font-size:clamp(12px,1.55vw,16px)}
  html[lang="zh-TW"] .training-cost{font-size:12.5px}
+}
+/* Korean (ko-KR) Hangul typography, word-break keep-all & layout fit rules */
+html[lang="ko-KR"] .training-wrap,html[lang="ko-KR"] .career-guide-dialog{font-family:"Nanum Myeongjo","Noto Serif KR","Batang","AppleMyungjo","Malgun Gothic",serif;word-break:keep-all;overflow-wrap:break-word}
+html[lang="ko-KR"] .training-career-guide{font-family:"Nanum Myeongjo","Noto Serif KR","Batang","AppleMyungjo","Malgun Gothic",serif;font-size:1.1cqw}
+html[lang="ko-KR"] .training-girl-speech,html[lang="ko-KR"] .training-girl-speech.training-growth-notice,html[lang="ko-KR"] .growth-notice-close,html[lang="ko-KR"] .training-warning-ticker,html[lang="ko-KR"] .training-picker,html[lang="ko-KR"] .training-below{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Nanum Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+html[lang="ko-KR"] .training-top-title h2{font-size:1.92cqw;letter-spacing:.04em}
+html[lang="ko-KR"] .training-date{grid-template-columns:38% 30% 32%;font-size:1.38cqw}
+html[lang="ko-KR"] .training-card-title{font-size:1.85cqw}
+html[lang="ko-KR"] .training-card-effect{font-size:.96cqw;word-break:keep-all}
+html[lang="ko-KR"] .training-card-burden{font-size:.85cqw;overflow:hidden;text-overflow:ellipsis}
+html[lang="ko-KR"] .training-cost{font-size:1.08cqw;gap:3%}
+html[lang="ko-KR"] .training-start{font-size:1.85cqw}
+@media(max-width:1050px) and (orientation:portrait){
+ html[lang="ko-KR"] .training-top-title h2{font-size:20px}
+ html[lang="ko-KR"] .training-date{font-size:clamp(11.5px,1.5vw,15.5px)}
+ html[lang="ko-KR"] .training-card-title{font-size:clamp(14.5px,1.9vw,19px)}
+ html[lang="ko-KR"] .training-cost{font-size:12px}
 }
 
 
